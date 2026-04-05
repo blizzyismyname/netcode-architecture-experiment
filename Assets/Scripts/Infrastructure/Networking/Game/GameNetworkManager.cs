@@ -27,16 +27,18 @@ namespace Infrastructure.Networking
             NetworkManager.Singleton.ConnectionApprovalCallback = ApprovalCheck;
         }
 
-        public Utils.Result StartHost()
+        public Utils.Result StartHost(ulong steamId)
         {
-            if (NetworkManager.Singleton.StartHost())
+            NetworkManager.Singleton.NetworkConfig.ConnectionData = BitConverter.GetBytes(steamId);
+
+            if (!NetworkManager.Singleton.StartHost())
             {
                 Debug.LogError("Could not start host");
                 return Utils.Result.Fail("Could not start host");
             }
 
             SetupGameLobby();
-            UnregisterGlobalHandlers();
+            RegisterGlobalHandlers();
             return Utils.Result.Ok();
         }
 
@@ -55,37 +57,34 @@ namespace Infrastructure.Networking
             return Utils.Result.Ok();
         }
 
-        public void BroadcastMessage(string message, FastBufferWriter data)
-        {
-            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll(message, data, NetworkDelivery.Reliable);
-        }
-
-        public void SetLobbyPrivacy(LobbyPrivacy lobbyPrivacy)
-        {
-            if (_gameLobbyManager == null) return;
-            _gameLobbyManager.SetLobbyPrivacy(lobbyPrivacy);
-        }
-
         public void KickMember(ulong netcodeId)
         {
             if (_gameLobbyManager == null) return;
-            if (!NetworkManager.Singleton.IsHost) return;
+            if (!IsHost) return;
 
             NetworkManager.Singleton.DisconnectClient(netcodeId);
         }
 
         public void ShutdownHost()
         {
-            if (!NetworkManager.Singleton.IsHost) return;
-            BroadcastMessage("HostShutdown", new FastBufferWriter());
+            if (!IsHost) return;
+            BroadcastMessage("HostShutdown", new FastBufferWriter(0, Unity.Collections.Allocator.Temp));
             _gameLobbyManager = null;
+            UnregisterGlobalHandlers();
             NetworkManager.Singleton.Shutdown();
         }
 
         public void ShutdownClient()
         {
-            if (!NetworkManager.Singleton.IsClient) return;
+            if (!IsClient) return;
+            UnregisterClientHandlers();
+            UnregisterGlobalHandlers();
             NetworkManager.Singleton.Shutdown();
+        }
+
+        public void BroadcastMessage(string message, FastBufferWriter data)
+        {
+            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll(message, data, NetworkDelivery.Reliable);
         }
 
         private void SetupGameLobby()
@@ -99,12 +98,6 @@ namespace Infrastructure.Networking
 
         private void ApprovalCheck(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
         {
-            if (_gameLobbyManager.LobbyPrivacy == Networking.LobbyPrivacy.Private)
-            {
-                RejectConnection(response, "Lobby is private");
-                return;
-            }
-
             var clientId = request.ClientNetworkId;
             var connectionData = request.Payload;
 
@@ -171,14 +164,14 @@ namespace Infrastructure.Networking
 
         private void OnClientConnectedHandler(ulong clientId)
         {
-            if (NetworkManager.Singleton.LocalClientId == clientId)
+            if (NetcodeId == clientId)
             {
                 Debug.Log("Client connected");
                 OnClientConnected?.Invoke();
                 return;
             }
 
-            if (NetworkManager.Singleton.IsHost)
+            if (IsHost)
             {
                 _gameLobbyManager.OnMemberConnected();
             }
@@ -188,7 +181,7 @@ namespace Infrastructure.Networking
 
         private void OnClientDisconnectedHandler(ulong clientId)
         {
-            if (NetworkManager.Singleton.LocalClientId == clientId)
+            if (NetcodeId == clientId)
             {
                 string reason = NetworkManager.Singleton.DisconnectReason;
                 Debug.Log($"Client disconnected reason: {reason}");
@@ -196,11 +189,11 @@ namespace Infrastructure.Networking
                 UnregisterGlobalHandlers();
                 UnregisterClientHandlers();
 
-                OnClientDisconnected?.Invoke(reason);
+                OnClientDisconnected?.Invoke($"Disconnected: {reason}");
                 return;
             }
 
-            if (NetworkManager.Singleton.IsHost)
+            if (IsHost)
             {
                 _gameLobbyManager.OnMemberDisconnected();
             }
@@ -216,17 +209,18 @@ namespace Infrastructure.Networking
                 return;
             }
 
+            Debug.Log("Recieved host shutdown message");
             OnHostShutdown?.Invoke();
         }
 
 #endregion
 
+        public ulong NetcodeId => NetworkManager.Singleton.LocalClientId;
         public bool IsSessionOwner(ulong id)
         {
             return NetworkManager.Singleton.ConnectedClients[id].IsSessionOwner;
         }
         public bool IsHost => NetworkManager.Singleton.IsHost;
         public bool IsClient => NetworkManager.Singleton.IsClient;
-        public LobbyPrivacy? LobbyPrivacy => _gameLobbyManager?.LobbyPrivacy;
     }
 }

@@ -1,7 +1,7 @@
 using Infrastructure.Events;
 using System.Collections.Generic;
-using Unity.Netcode;
 using UnityEngine;
+using Unity.Netcode;
 
 namespace Infrastructure.Networking
 {
@@ -35,7 +35,7 @@ namespace Infrastructure.Networking
                 return;
             }
 
-            result = _gameNetworkManager.StartHost();
+            result = _gameNetworkManager.StartHost(_steamNetworkManager.SteamId);
 
             if (result.Failed)
             {
@@ -43,8 +43,10 @@ namespace Infrastructure.Networking
                 return;
             }
 
+            SetLobbyPrivacy(Networking.LobbyPrivacy.Private);
+
             _networkBridge.ClearIds();
-            _networkBridge.RegisterIds(_steamNetworkManager.SteamId, NetworkManager.Singleton.LocalClientId);
+            _networkBridge.RegisterIds(_steamNetworkManager.SteamId, _gameNetworkManager.NetcodeId);
 
             _networkEventBus.Publish(new HostStartedEvent());
         }
@@ -52,7 +54,6 @@ namespace Infrastructure.Networking
         public void SetLobbyPrivacy(LobbyPrivacy lobbyPrivacy)
         {
             _steamNetworkManager.SetLobbyPrivacy(lobbyPrivacy);
-            _gameNetworkManager.SetLobbyPrivacy(lobbyPrivacy);
         }
 
         public void KickMemberViaSteamId(ulong steamId)
@@ -69,27 +70,32 @@ namespace Infrastructure.Networking
 
         public void Shutdown()
         {
-            if (_gameNetworkManager.IsClient)
-            {
-                ShutdownClient();
-            }
-
             if (_gameNetworkManager.IsHost)
             {
                 ShutdownHost();
+                _networkEventBus.Publish(new ShutdownEvent());
+                return;
             }
 
-            _networkEventBus.Publish(new ShutdownEvent());
+            if (_gameNetworkManager.IsClient)
+            {
+                ShutdownClient();
+                _networkEventBus.Publish(new ShutdownEvent());
+                return;
+            }
         }
 
         private void ShutdownClient()
         {
+            Debug.Log("Shutting down client");
             _gameNetworkManager.ShutdownClient();
             _steamNetworkManager.LeaveLobby();
+            _networkBridge.ClearIds();
         }
 
         private void ShutdownHost()
         {
+            Debug.Log("Shutting down host");
             _gameNetworkManager.ShutdownHost();
             _steamNetworkManager.LeaveLobby();
             _networkBridge.ClearIds();
@@ -182,6 +188,9 @@ namespace Infrastructure.Networking
 
         #endregion
 
-        public LobbyPrivacy? LobbyPrivacy => _gameNetworkManager?.LobbyPrivacy;
+        public ulong GetSteamId(ulong netcodeId) => _networkBridge.GetSteamId(netcodeId);
+        public ulong GetNetcodeId(ulong steamId) => _networkBridge.GetNetcodeId(steamId);
+
+        public LobbyPrivacy? LobbyPrivacy => _steamNetworkManager?.LobbyPrivacy;
     }
 }

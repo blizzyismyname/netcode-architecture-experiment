@@ -34,18 +34,22 @@ namespace Infrastructure.Networking
         {
             if (_steamLobbyManager == null) return;
 
+            Debug.Log($"Asking to leave user: {steamId}");
             _steamLobbyManager.KickMemberFromLobby(steamId);
         }
 
         public void SetLobbyPrivacy(LobbyPrivacy lobbyPrivacy)
         {
             if (_steamLobbyManager == null) return;
+
             _steamLobbyManager.SetLobbyPrivacy(lobbyPrivacy);
+            Debug.Log($"Steam lobby privacy set to: {lobbyPrivacy}");
         }
 
         public void LeaveLobby()
         {
             _steamLobbyManager.OnLeaveRequested -= OnLeaveRequestedHandler;
+            _steamLobbyManager.LeaveLobby();
             _steamLobbyManager.Dispose();
             _steamLobbyManager = null;
         }
@@ -73,13 +77,14 @@ namespace Infrastructure.Networking
 
         private void OnLobbyEnteredHandler(Lobby lobby)
         {
-            if (_steamLobbyManager != null)
+            if (_steamLobbyManager != null && _steamLobbyManager.LobbyId != lobby.Id)
             {
                 lobby.Leave();
                 Debug.LogError("You can not join two lobbies at the same time");
                 return;
             }
 
+            Debug.Log($"Entered lobby: {lobby.Id}");
             _steamLobbyManager = new SteamLobbyManager(lobby);
             _steamLobbyManager.OnLeaveRequested += OnLeaveRequestedHandler;
             OnLobbyEntered?.Invoke();
@@ -93,5 +98,6 @@ namespace Infrastructure.Networking
         #endregion
 
         public SteamId SteamId => SteamClient.SteamId;
+        public LobbyPrivacy? LobbyPrivacy => _steamLobbyManager?.LobbyPrivacy;
     }
 }

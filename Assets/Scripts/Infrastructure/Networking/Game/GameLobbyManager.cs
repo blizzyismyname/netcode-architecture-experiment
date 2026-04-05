@@ -3,7 +3,6 @@ namespace Infrastructure.Networking
     public class GameLobbyManager
     {
         private int _lobbyMemberCount;
-        public LobbyPrivacy LobbyPrivacy { get; private set; }
 
         public void Initialize()
         {
@@ -18,11 +17,6 @@ namespace Infrastructure.Networking
         public void OnMemberDisconnected()
         {
             _lobbyMemberCount--;
-        }
-
-        public void SetLobbyPrivacy(LobbyPrivacy lobbyPrivacy)
-        {
-            LobbyPrivacy = lobbyPrivacy;
         }
 
         public bool CanJoin => _lobbyMemberCount < 4;

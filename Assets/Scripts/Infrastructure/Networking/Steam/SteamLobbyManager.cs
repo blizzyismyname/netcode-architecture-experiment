@@ -3,7 +3,6 @@ using Steamworks.Data;
 using System;
 using UnityEngine;
 using Cysharp.Threading.Tasks;
-using Infrastructure;
 
 namespace Infrastructure.Networking
 {
@@ -12,6 +11,7 @@ namespace Infrastructure.Networking
         public event Action OnLeaveRequested;
 
         private Lobby? _lobby;
+        private LobbyPrivacy _lobbyPrivacy;
 
         public SteamLobbyManager(Lobby? lobby)
         {
@@ -64,6 +64,7 @@ namespace Infrastructure.Networking
                     _lobby?.SetJoinable(true);
                     break;
             }
+            _lobbyPrivacy = lobbyPrivacy;
 
             Debug.Log($"Lobby privacy set to: {lobbyPrivacy}");
         }
@@ -95,6 +96,7 @@ namespace Infrastructure.Networking
 
             if (_lobby?.GetData($"user_{SteamClient.SteamId}") == "command:kick")
             {
+                Debug.Log("Host asked to leave the lobby, leaving...");
                 OnLeaveRequested?.Invoke();
             }
         }
@@ -105,5 +107,7 @@ namespace Infrastructure.Networking
         }
 
         public bool IsOwner => _lobby?.Owner.Id == SteamClient.SteamId;
+        public ulong LobbyId => _lobby.Value.Id;
+        public LobbyPrivacy LobbyPrivacy => _lobbyPrivacy;
     }
 }
