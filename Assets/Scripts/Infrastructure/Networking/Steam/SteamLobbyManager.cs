@@ -3,6 +3,7 @@ using Steamworks.Data;
 using System;
 using UnityEngine;
 using Cysharp.Threading.Tasks;
+using Infrastructure;
 
 namespace Infrastructure.Networking
 {
@@ -22,12 +23,12 @@ namespace Infrastructure.Networking
             RegisterHandlers();
         }
 
-        public async UniTask<Result> SetupLobbyAsync()
+        public async UniTask<Utils.Result> SetupLobbyAsync()
         {
             if (_lobby != null)
             {
                 Debug.LogError("You are alredy in lobby, can not create while in another lobby");
-                return Result.Fail("Could not start lobby: You are alredy in lobby, can not create while in another lobby");
+                return Utils.Result.Fail("Could not start lobby: You are alredy in lobby, can not create while in another lobby");
             }
 
             try
@@ -42,10 +43,10 @@ namespace Infrastructure.Networking
             catch (Exception e)
             {
                 Debug.LogError($"Steam lobby setup error: {e.Message}");
-                return Result.Fail("Could not start host: " + e.Message);
+                return Utils.Result.Fail("Could not start host: " + e.Message);
             }
 
-            return Result.Ok();
+            return Utils.Result.Ok();
         }
 
         public void SetLobbyPrivacy(LobbyPrivacy lobbyPrivacy)

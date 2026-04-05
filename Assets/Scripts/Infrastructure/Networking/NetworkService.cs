@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using Infrastructure.Events;
+using UnityEngine;
 
 namespace Infrastructure.Networking
 {
@@ -25,7 +26,7 @@ namespace Infrastructure.Networking
 
         public async void StartHostAsync()
         {
-            var result = await _steamNetworkManager.CreateLobbyAsync();
+            Utils.Result result = await _steamNetworkManager.CreateLobbyAsync();
 
             if (result.Failed)
             {
@@ -98,6 +99,9 @@ namespace Infrastructure.Networking
 
             _gameNetworkManager.OnJoinApproved += OnJoinApprovedHandler;
 
+            _gameNetworkManager.OnMemberConnected += OnMemberConnected;
+            _gameNetworkManager.OnMemberDisconnected += OnMemberDisonnected;
+
             NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler(
                     "SyncBridge",
                     HandleBridgeSyncMessage
@@ -106,7 +110,7 @@ namespace Infrastructure.Networking
 
         private void OnLobbyEnteredHandler()
         {
-            var result = _gameNetworkManager.StartClient(_steamNetworkManager.SteamId);
+            Utils.Result result = _gameNetworkManager.StartClient(_steamNetworkManager.SteamId);
 
             if (result.Failed)
             {
@@ -121,12 +125,32 @@ namespace Infrastructure.Networking
         private void OnJoinApprovedHandler(ulong netcodeId, ulong steamId)
         {
             _networkBridge.RegisterIds(steamId, netcodeId);
+        }
 
-            NetworkBridgeSyncUtils.SyncNetworkBridgeToAll(_networkBridge);
+        private void OnMemberConnected(ulong id)
+        {
+            if (_gameNetworkManager.IsHost)
+            {
+                NetworkBridgeSyncUtils.SyncNetworkBridgeToAll(_networkBridge);
+            }
+        }
+
+        private void OnMemberDisonnected(ulong id)
+        {
+            if (_gameNetworkManager.IsHost)
+            {
+                NetworkBridgeSyncUtils.SyncNetworkBridgeToAll(_networkBridge);
+            }
         }
 
         private void HandleBridgeSyncMessage(ulong senderId, FastBufferReader reader)
         {
+            if (!_gameNetworkManager.IsSessionOwner(senderId))
+            {
+                Debug.LogError("Resieved message from unauthorized client, ignoring");
+                return;
+            }
+
             NetworkBridgeSyncUtils.DeserializeBridge(reader, _networkBridge);
 
             _networkEventBus.Publish(new BridgeSyncEvent(_networkBridge));

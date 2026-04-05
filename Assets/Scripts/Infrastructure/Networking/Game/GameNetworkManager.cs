@@ -27,32 +27,32 @@ namespace Infrastructure.Networking
             NetworkManager.Singleton.ConnectionApprovalCallback = ApprovalCheck;
         }
 
-        public Result StartHost()
+        public Utils.Result StartHost()
         {
             if (NetworkManager.Singleton.StartHost())
             {
                 Debug.LogError("Could not start host");
-                return Result.Fail("Could not start host");
+                return Utils.Result.Fail("Could not start host");
             }
 
             SetupGameLobby();
             UnregisterGlobalHandlers();
-            return Result.Ok();
+            return Utils.Result.Ok();
         }
 
-        public Result StartClient(ulong steamId)
+        public Utils.Result StartClient(ulong steamId)
         {
             NetworkManager.Singleton.NetworkConfig.ConnectionData = BitConverter.GetBytes(steamId);
 
             if (!NetworkManager.Singleton.StartClient())
             {
                 Debug.LogError("Could not start client");
-                return Result.Fail("Could not start client");
+                return Utils.Result.Fail("Could not start client");
             }
 
             RegisterClientHandlers();
             RegisterGlobalHandlers();
-            return Result.Ok();
+            return Utils.Result.Ok();
         }
 
         public void BroadcastMessage(string message, FastBufferWriter data)
@@ -210,7 +210,7 @@ namespace Infrastructure.Networking
 
         private void HostShutdownHandler(ulong senderId, FastBufferReader _)
         {
-            if (!NetworkManager.Singleton.ConnectedClients[senderId].IsSessionOwner)
+            if (!IsSessionOwner(senderId))
             {
                 Debug.LogWarning("Unauthorized client tried to broadcast shutdown message");
                 return;
@@ -221,6 +221,10 @@ namespace Infrastructure.Networking
 
 #endregion
 
+        public bool IsSessionOwner(ulong id)
+        {
+            return NetworkManager.Singleton.ConnectedClients[id].IsSessionOwner;
+        }
         public bool IsHost => NetworkManager.Singleton.IsHost;
         public bool IsClient => NetworkManager.Singleton.IsClient;
         public LobbyPrivacy? LobbyPrivacy => _gameLobbyManager?.LobbyPrivacy;

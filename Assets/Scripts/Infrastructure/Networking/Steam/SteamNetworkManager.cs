@@ -17,7 +17,7 @@ namespace Infrastructure.Networking
             RegisterHandlers();
         }
 
-        public async UniTask<Result> CreateLobbyAsync()
+        public async UniTask<Utils.Result> CreateLobbyAsync()
         {
             var lobbyManager = new SteamLobbyManager(null);
             var result = await lobbyManager.SetupLobbyAsync();

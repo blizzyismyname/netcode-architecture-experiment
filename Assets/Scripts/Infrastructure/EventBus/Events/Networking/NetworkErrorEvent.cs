@@ -2,8 +2,8 @@ namespace Infrastructure.Networking
 {
     public readonly struct NetworkErrorEvent
     {
-        public Result Result { get; }
+        public Utils.Result Result { get; }
 
-        public NetworkErrorEvent(Result result) { Result = result; }
+        public NetworkErrorEvent(Utils.Result result) { Result = result; }
     }
 }

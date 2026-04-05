@@ -1,4 +1,4 @@
-namespace Infrastructure.Networking
+namespace Infrastructure.Utils
 {
     public readonly struct Result
     {
