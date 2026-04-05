@@ -1,6 +1,8 @@
 using Infrastructure.Di;
 using Infrastructure.Events;
+using Infrastructure.Input;
 using Infrastructure.Networking;
+using Infrastructure.Settings;
 using UnityEngine;
 using VContainer;
 
@@ -12,7 +14,9 @@ namespace Infrastructure.App
         public static void Initialize()
         {
             var truple = SetupNetworkingLayer();
-            var diContainer = SetupDiContainer(truple.Item1, truple.Item2);
+            var settingsService = SetupSettingsService();
+            var playerInput = SetupPlayerInput();
+            var diContainer = SetupDiContainer(truple.Item1, truple.Item2, settingsService, playerInput);
             SetupAppCore(diContainer);
         }
 
@@ -22,10 +26,23 @@ namespace Infrastructure.App
                 .Initialize();
         }
 
-        private static IObjectResolver SetupDiContainer(NetworkService networkService, NetworkEventBus networkEventBus)
+        private static SettingsService SetupSettingsService()
+        {
+            return new SettingsServiceBootstrap()
+                .Initialize();
+        }
+
+        private static PlayerInput SetupPlayerInput()
+        {
+            return new InputBootstrap()
+                .Initialize();
+        }
+
+        private static IObjectResolver SetupDiContainer(NetworkService networkService, NetworkEventBus networkEventBus, 
+            SettingsService settingsService, PlayerInput playerInput)
         {
             return new DiContainerBootstrap()
-                .Intiialize(networkEventBus, networkService);
+                .Intiialize(networkEventBus, networkService, settingsService, playerInput);
         }
 
         private static void SetupAppCore(IObjectResolver diContainer)
