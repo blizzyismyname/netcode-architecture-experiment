@@ -1,5 +1,6 @@
-using Unity.Netcode;
 using Infrastructure.Events;
+using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 
 namespace Infrastructure.Networking
@@ -147,11 +148,31 @@ namespace Infrastructure.Networking
         {
             if (!_gameNetworkManager.IsSessionOwner(senderId))
             {
-                Debug.LogError("Resieved message from unauthorized client, ignoring");
+                Debug.LogError("Received message from unauthorized client, ignoring");
                 return;
             }
 
+            var oldSteamToNet = new Dictionary<ulong, ulong>(_networkBridge.SteamToNet);
+
             NetworkBridgeSyncUtils.DeserializeBridge(reader, _networkBridge);
+
+            var newSteamToNet = _networkBridge.SteamToNet;
+
+            foreach (var kvp in newSteamToNet)
+            {
+                if (!oldSteamToNet.ContainsKey(kvp.Key))
+                {
+                    _networkEventBus.Publish(new MemberConnectedEvent(kvp.Key, kvp.Value));
+                }
+            }
+
+            foreach (var kvp in oldSteamToNet)
+            {
+                if (!newSteamToNet.ContainsKey(kvp.Key))
+                {
+                    _networkEventBus.Publish(new MemberDisconnectedEvent(kvp.Key, kvp.Value));
+                }
+            }
 
             _networkEventBus.Publish(new BridgeSyncEvent(_networkBridge));
         }
