@@ -43,6 +43,9 @@ namespace Infrastructure.Networking
                 return;
             }
 
+            _networkBridge.ClearIds();
+            _networkBridge.RegisterIds(_steamNetworkManager.SteamId, NetworkManager.Singleton.LocalClientId);
+
             _networkEventBus.Publish(new HostStartedEvent());
         }
 
