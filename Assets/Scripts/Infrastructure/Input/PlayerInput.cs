@@ -1,9 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using VContainer.Unity;
 
 namespace Infrastructure.Input
 {
-    public class PlayerInput
+    public class PlayerInput : IInitializable
     {
         private InputActions _inputActions;
 
@@ -16,6 +17,11 @@ namespace Infrastructure.Input
         }
 
         public void Initialize()
+        {
+            Enable();
+        }
+
+        public void Enable()
         {
             _inputActions.Enable();
 

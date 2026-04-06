@@ -2,10 +2,12 @@ using Infrastructure.Events;
 using System.Collections.Generic;
 using UnityEngine;
 using Unity.Netcode;
+using VContainer.Unity;
+using Cysharp.Threading.Tasks;
 
 namespace Infrastructure.Networking
 {
-    public class NetworkService
+    public class NetworkService : IInitializable
     {
         private SteamNetworkManager _steamNetworkManager;
         private GameNetworkManager _gameNetworkManager;
@@ -25,7 +27,7 @@ namespace Infrastructure.Networking
             RegisterHandlers();
         }
 
-        public async void StartHostAsync()
+        public async UniTaskVoid StartHostAsync()
         {
             Utils.Result result = await _steamNetworkManager.CreateLobbyAsync();
 
@@ -48,6 +50,7 @@ namespace Infrastructure.Networking
             _networkBridge.ClearIds();
             _networkBridge.RegisterIds(_steamNetworkManager.SteamId, _gameNetworkManager.NetcodeId);
 
+            Debug.Log("Host started");
             _networkEventBus.Publish(new HostStartedEvent());
         }
 
@@ -88,6 +91,7 @@ namespace Infrastructure.Networking
         private void ShutdownClient()
         {
             Debug.Log("Shutting down client");
+            _gameNetworkManager.UnregisterNamedMessageHandler(NetworkBridgeSyncUtils.SYNC_BRIDGE_MSG);
             _gameNetworkManager.ShutdownClient();
             _steamNetworkManager.LeaveLobby();
             _networkBridge.ClearIds();
@@ -111,15 +115,13 @@ namespace Infrastructure.Networking
 
             _gameNetworkManager.OnMemberConnected += OnMemberConnected;
             _gameNetworkManager.OnMemberDisconnected += OnMemberDisonnected;
-
-            NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler(
-                    "SyncBridge",
-                    HandleBridgeSyncMessage
-                );
         }
 
         private void OnLobbyEnteredHandler()
         {
+            if (_gameNetworkManager.IsHost)
+                return;
+
             Utils.Result result = _gameNetworkManager.StartClient(_steamNetworkManager.SteamId);
 
             if (result.Failed)
@@ -129,6 +131,9 @@ namespace Infrastructure.Networking
                 return;
             }
 
+            _gameNetworkManager.RegisterNamedMessageHandler(NetworkBridgeSyncUtils.SYNC_BRIDGE_MSG, HandleBridgeSyncMessage);
+
+            Debug.Log("Client started");
             _networkEventBus.Publish(new ClientStartedEvent());
         }
 
@@ -141,7 +146,7 @@ namespace Infrastructure.Networking
         {
             if (_gameNetworkManager.IsHost)
             {
-                NetworkBridgeSyncUtils.SyncNetworkBridgeToAll(_networkBridge);
+                NetworkBridgeSyncUtils.SyncNetworkBridgeToAll(_gameNetworkManager, _networkBridge);
             }
         }
 
@@ -149,7 +154,7 @@ namespace Infrastructure.Networking
         {
             if (_gameNetworkManager.IsHost)
             {
-                NetworkBridgeSyncUtils.SyncNetworkBridgeToAll(_networkBridge);
+                NetworkBridgeSyncUtils.SyncNetworkBridgeToAll(_gameNetworkManager, _networkBridge);
             }
         }
 

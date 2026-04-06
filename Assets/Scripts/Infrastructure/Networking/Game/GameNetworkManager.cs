@@ -1,6 +1,7 @@
 using System;
 using Unity.Netcode;
 using UnityEngine;
+using VContainer.Unity;
 
 namespace Infrastructure.Networking
 {
@@ -22,11 +23,6 @@ namespace Infrastructure.Networking
 
         private GameLobbyManager _gameLobbyManager;
 
-        public void Initialize()
-        {
-            NetworkManager.Singleton.ConnectionApprovalCallback = ApprovalCheck;
-        }
-
         public Utils.Result StartHost(ulong steamId)
         {
             NetworkManager.Singleton.NetworkConfig.ConnectionData = BitConverter.GetBytes(steamId);
@@ -37,6 +33,7 @@ namespace Infrastructure.Networking
                 return Utils.Result.Fail("Could not start host");
             }
 
+            NetworkManager.Singleton.ConnectionApprovalCallback = ApprovalCheck;
             SetupGameLobby();
             RegisterGlobalHandlers();
             return Utils.Result.Ok();
@@ -68,7 +65,7 @@ namespace Infrastructure.Networking
         public void ShutdownHost()
         {
             if (!IsHost) return;
-            BroadcastMessage("HostShutdown", new FastBufferWriter(0, Unity.Collections.Allocator.Temp));
+            BroadcastMessage("HostShutdown", new FastBufferWriter(0, Unity.Collections.Allocator.Temp), NetworkDelivery.Reliable);
             _gameLobbyManager = null;
             UnregisterGlobalHandlers();
             NetworkManager.Singleton.Shutdown();
@@ -82,9 +79,19 @@ namespace Infrastructure.Networking
             NetworkManager.Singleton.Shutdown();
         }
 
-        public void BroadcastMessage(string message, FastBufferWriter data)
+        public void BroadcastMessage(string message, FastBufferWriter data, NetworkDelivery networkDelivery)
         {
-            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll(message, data, NetworkDelivery.Reliable);
+            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll(message, data, networkDelivery);
+        }
+
+        public void RegisterNamedMessageHandler(string name, CustomMessagingManager.HandleNamedMessageDelegate callback)
+        {
+            NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler(name, callback);
+        }
+
+        public void UnregisterNamedMessageHandler(string name)
+        {
+            NetworkManager.Singleton.CustomMessagingManager.UnregisterNamedMessageHandler(name);
         }
 
         private void SetupGameLobby()
@@ -142,12 +149,12 @@ namespace Infrastructure.Networking
 
         private void RegisterClientHandlers()
         {
-            NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("HostShutdown", HostShutdownHandler);
+            RegisterNamedMessageHandler("HostShutdown", HostShutdownHandler);
         }
 
         private void UnregisterClientHandlers()
         {
-            NetworkManager.Singleton.CustomMessagingManager.UnregisterNamedMessageHandler("HostShutdown");
+            UnregisterNamedMessageHandler("HostShutdown");
         }
 
         private void RegisterGlobalHandlers()
@@ -184,12 +191,13 @@ namespace Infrastructure.Networking
             if (NetcodeId == clientId)
             {
                 string reason = NetworkManager.Singleton.DisconnectReason;
-                Debug.Log($"Client disconnected reason: {reason}");
+                string reasonMessage = reason != string.Empty ? reason : "Unexpected reason";
+                Debug.Log($"Client disconnected reason: {reasonMessage}");
 
                 UnregisterGlobalHandlers();
                 UnregisterClientHandlers();
 
-                OnClientDisconnected?.Invoke($"Disconnected: {reason}");
+                OnClientDisconnected?.Invoke($"Disconnected: {reasonMessage}");
                 return;
             }
 

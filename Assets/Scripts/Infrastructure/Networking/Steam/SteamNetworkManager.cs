@@ -3,14 +3,18 @@ using Steamworks;
 using Steamworks.Data;
 using System;
 using UnityEngine;
+using VContainer.Unity;
 
 namespace Infrastructure.Networking
 {
-    public class SteamNetworkManager
+    public class SteamNetworkManager : IInitializable
     {
         public event Action OnLobbyEntered;
+        public event Action OnLobbyLeaveRequested;
+        public event Action OnLobbyLeft;
 
-        private SteamLobbyManager _steamLobbyManager;
+        private Lobby? _lobby;
+        private LobbyPrivacy _lobbyPrivacy;
 
         public void Initialize()
         {
@@ -19,45 +23,70 @@ namespace Infrastructure.Networking
 
         public async UniTask<Utils.Result> CreateLobbyAsync()
         {
-            var lobbyManager = new SteamLobbyManager(null);
-            var result = await lobbyManager.SetupLobbyAsync();
-
-            if (result.Success)
+            if (_lobby != null)
             {
-                _steamLobbyManager = lobbyManager;
+                Debug.LogError("You are alredy in lobby, can not create while in another lobby");
+                return Utils.Result.Fail("Could not start lobby: You are alredy in lobby, can not create while in another lobby");
             }
 
-            return result;
+            try
+            {
+                var lobby = await SteamMatchmaking.CreateLobbyAsync();
+
+                if (lobby.HasValue)
+                {
+                    _lobby = lobby;
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"Steam lobby setup error: {e.Message}");
+                return Utils.Result.Fail("Could not start host: " + e.Message);
+            }
+
+            return Utils.Result.Ok();
         }
 
         public void KickMember(ulong steamId)
         {
-            if (_steamLobbyManager == null) return;
-
+            if (!IsOwner) return;
             Debug.Log($"Asking to leave user: {steamId}");
-            _steamLobbyManager.KickMemberFromLobby(steamId);
+            _lobby?.SetData($"user_{steamId}", "command:kick");
         }
 
         public void SetLobbyPrivacy(LobbyPrivacy lobbyPrivacy)
         {
-            if (_steamLobbyManager == null) return;
+            if (!IsOwner) return;
 
-            _steamLobbyManager.SetLobbyPrivacy(lobbyPrivacy);
-            Debug.Log($"Steam lobby privacy set to: {lobbyPrivacy}");
+            switch (lobbyPrivacy)
+            {
+                case LobbyPrivacy.Private:
+                    _lobby?.SetPrivate();
+                    _lobby?.SetJoinable(false);
+                    break;
+                case LobbyPrivacy.FriendsOnly:
+                    _lobby?.SetFriendsOnly();
+                    _lobby?.SetJoinable(true);
+                    break;
+            }
+            _lobbyPrivacy = lobbyPrivacy;
+
+            Debug.Log($"Lobby privacy set to: {lobbyPrivacy}");
         }
 
         public void LeaveLobby()
         {
-            _steamLobbyManager.OnLeaveRequested -= OnLeaveRequestedHandler;
-            _steamLobbyManager.LeaveLobby();
-            _steamLobbyManager.Dispose();
-            _steamLobbyManager = null;
+            Debug.Log("Leaving current lobby");
+            _lobby?.Leave();
+            OnLobbyLeft?.Invoke();
         }
 
         #region Handlers and registration
 
         private void RegisterHandlers()
         {
+            SteamMatchmaking.OnLobbyDataChanged += OnLobbyDataChangedHandler;
+
             SteamFriends.OnGameLobbyJoinRequested += OnLobbyJoinRequestedHandler;
             SteamMatchmaking.OnLobbyEntered += OnLobbyEnteredHandler;
         }
@@ -77,7 +106,7 @@ namespace Infrastructure.Networking
 
         private void OnLobbyEnteredHandler(Lobby lobby)
         {
-            if (_steamLobbyManager != null && _steamLobbyManager.LobbyId != lobby.Id)
+            if (_lobby.HasValue && LobbyId != lobby.Id)
             {
                 lobby.Leave();
                 Debug.LogError("You can not join two lobbies at the same time");
@@ -85,19 +114,27 @@ namespace Infrastructure.Networking
             }
 
             Debug.Log($"Entered lobby: {lobby.Id}");
-            _steamLobbyManager = new SteamLobbyManager(lobby);
-            _steamLobbyManager.OnLeaveRequested += OnLeaveRequestedHandler;
+            _lobby = lobby;
             OnLobbyEntered?.Invoke();
         }
 
-        private void OnLeaveRequestedHandler()
+        private void OnLobbyDataChangedHandler(Lobby lobby)
         {
-            LeaveLobby();
+            if (lobby.Id != _lobby?.Id) return;
+
+            if (_lobby?.GetData($"user_{SteamClient.SteamId}") == "command:kick")
+            {
+                Debug.Log("Host asked to leave the lobby, leaving...");
+                OnLobbyLeaveRequested?.Invoke();
+                LeaveLobby();
+            }
         }
 
         #endregion
 
         public SteamId SteamId => SteamClient.SteamId;
-        public LobbyPrivacy? LobbyPrivacy => _steamLobbyManager?.LobbyPrivacy;
+        public bool IsOwner => _lobby?.Owner.Id == SteamClient.SteamId;
+        public ulong LobbyId => _lobby.Value.Id;
+        public LobbyPrivacy LobbyPrivacy => _lobbyPrivacy;
     }
 }
