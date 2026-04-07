@@ -1,57 +1,58 @@
 using System;
+using Unity.Netcode;
+using UnityEngine;
 
 namespace Game.Entities
 {
-    public class Health
+    public class Health : NetworkBehaviour
     {
-        public event Action<int> OnHealthChange;
+        public event Action<int, int> OnHealthChange;
         public event Action OnDeath;
 
-        public int HP { get; private set; }
-        public readonly int MaxHealth;
-        public bool IsAlive { get; private set; }
+        private NetworkVariable<int> _maxHealth = new NetworkVariable<int>();
+        private NetworkVariable<int> _currentHealth = new NetworkVariable<int>();
 
-        public Health(int maxHP)
+        public readonly int MaxHealth;
+        public bool IsAlive => _currentHealth.Value > 0;
+
+        public void Initialize(int maxHealth)
         {
-            MaxHealth = maxHP;
-            HP = maxHP;
+            if (IsHost)
+            {
+                _currentHealth.Value = maxHealth;
+                _maxHealth.Value = maxHealth;
+            }
+
+            _currentHealth.OnValueChanged += HandleHealthChanged;
         }
 
-        public void ReduceHP(int amount)
+        private void HandleHealthChanged(int oldVal, int newVal)
         {
-            if (amount < 0) return;
+            OnHealthChange?.Invoke(oldVal, newVal);
 
-            if (amount > HP)
-            {
-                HP = 0;
-            }
-            else
-            {
-                HP -= amount;
-            }
-
-            OnHealthChange?.Invoke(HP);
-
-            if (HP <= 0)
+            if (newVal <= 0)
             {
                 OnDeath?.Invoke();
             }
         }
 
-        public void IncreseHP(int amount)
+        [Rpc(SendTo.Server)]
+        public void ReduceHPRpc(int amount)
         {
-            if (amount < 0) return;
+            if (amount < 0 || !IsAlive) return;
 
-            if (amount > MaxHealth)
-            {
-                HP = MaxHealth;
-            }
-            else
-            {
-                HP += amount;
-            }
+            int newHealth = Mathf.Max(0, _currentHealth.Value - amount);
 
-            OnHealthChange?.Invoke(HP);
+            _currentHealth.Value = newHealth;
+        }
+
+        [Rpc(SendTo.Server)]
+        public void IncreaseHPRpc(int amount)
+        {
+            if (amount < 0 || !IsAlive) return;
+
+            int newHealth = Mathf.Min(_maxHealth.Value, _currentHealth.Value + amount);
+            _currentHealth.Value = newHealth;
         }
     }
 }
