@@ -6,6 +6,7 @@ using Infrastructure.Input;
 using VContainer.Unity;
 using Unity.Netcode;
 using UnityEngine;
+using Netcode.Transports.Facepunch;
 
 namespace Infrastructure.Di
 {
@@ -38,19 +39,21 @@ namespace Infrastructure.Di
 
         private void RegisterNetworkLayer(ContainerBuilder builder)
         {
-            if (!InstantiateNetworkManager())
+            if (!InstantiateNetworkManager(out var transport))
                 return;
 
+            builder.RegisterInstance(transport).As<FacepunchTransport>();
             builder.Register<NetworkEventBus>(Lifetime.Singleton).AsSelf();
             builder.Register<NetworkBridge>(Lifetime.Singleton).AsSelf();
-            builder.Register<GameNetworkManager>(Lifetime.Singleton).AsSelf();
 
+            builder.RegisterEntryPoint<GameNetworkManager>(Lifetime.Singleton).AsSelf();
             builder.RegisterEntryPoint<SteamNetworkManager>(Lifetime.Singleton).AsSelf();
             builder.RegisterEntryPoint<NetworkService>(Lifetime.Singleton).AsSelf();
         }
 
-        private bool InstantiateNetworkManager()
+        private bool InstantiateNetworkManager(out FacepunchTransport transport)
         {
+            transport = null;
             var prefab = Resources.Load<GameObject>("Prefabs/Networking/NetworkManagerPrefab");
 
             if (prefab != null)
@@ -61,11 +64,19 @@ namespace Infrastructure.Di
                 
                 if (!instance.TryGetComponent<NetworkManager>(out var _))
                 {
-                    Debug.Log($"NetworkManager prefab initialized does not contain NetworkManager script");
+                    Debug.Log($"NetworkManager prefab does not contain NetworkManager component");
+                    return false;
+                }
+                
+                if (!instance.TryGetComponent<FacepunchTransport>(out var transportComponent))
+                {
+                    Debug.Log($"NetworkManager prefab does not contain FacepunchTransport component");
                     return false;
                 }
 
                 Debug.Log($"NetworkManager initialized: {NetworkManager.Singleton != null}");
+
+                transport = transportComponent;
                 return true;
             }
             else

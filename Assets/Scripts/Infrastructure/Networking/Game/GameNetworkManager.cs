@@ -1,3 +1,5 @@
+using Netcode.Transports.Facepunch;
+using Steamworks;
 using System;
 using Unity.Netcode;
 using UnityEngine;
@@ -5,7 +7,7 @@ using VContainer.Unity;
 
 namespace Infrastructure.Networking
 {
-    public class GameNetworkManager
+    public class GameNetworkManager : IInitializable
     {
         public event Action OnHostShutdown;
         public event Action OnHostReady;
@@ -15,33 +17,45 @@ namespace Infrastructure.Networking
         public event Action<ulong, ulong> OnJoinApproved;
         public event Action OnApprovalRejected;
 
-        public event Action OnClientConnected;
-        public event Action<string> OnClientDisconnected;
-
         public event Action<ulong> OnMemberConnected;
         public event Action<ulong> OnMemberDisconnected;
 
-        private GameLobbyManager _gameLobbyManager;
+        public event Action OnClientConnected;
+        public event Action<string> OnClientDisconnected;
 
-        public Utils.Result StartHost(ulong steamId)
+        private GameLobbyManager _gameLobbyManager;
+        private FacepunchTransport _transport;
+
+        public GameNetworkManager(FacepunchTransport transport)
         {
-            NetworkManager.Singleton.NetworkConfig.ConnectionData = BitConverter.GetBytes(steamId);
+            _transport = transport;
+        }
+
+        public void Initialize()
+        {
+            NetworkManager.Singleton.ConnectionApprovalCallback = ApprovalCheck;
+        }
+
+        public Utils.Result StartHost(ulong localSteamId)
+        {
+            NetworkManager.Singleton.NetworkConfig.ConnectionData = BitConverter.GetBytes(localSteamId);
+            SetupGameLobby();
 
             if (!NetworkManager.Singleton.StartHost())
             {
                 Debug.LogError("Could not start host");
+                _gameLobbyManager = null;
                 return Utils.Result.Fail("Could not start host");
             }
 
-            NetworkManager.Singleton.ConnectionApprovalCallback = ApprovalCheck;
-            SetupGameLobby();
             RegisterGlobalHandlers();
             return Utils.Result.Ok();
         }
 
-        public Utils.Result StartClient(ulong steamId)
+        public Utils.Result StartClient(ulong localSteamId, ulong targetSteamId)
         {
-            NetworkManager.Singleton.NetworkConfig.ConnectionData = BitConverter.GetBytes(steamId);
+            NetworkManager.Singleton.NetworkConfig.ConnectionData = BitConverter.GetBytes(localSteamId);
+            _transport.targetSteamId = targetSteamId;
 
             if (!NetworkManager.Singleton.StartClient())
             {
@@ -59,7 +73,7 @@ namespace Infrastructure.Networking
             if (_gameLobbyManager == null) return;
             if (!IsHost) return;
 
-            NetworkManager.Singleton.DisconnectClient(netcodeId);
+            NetworkManager.Singleton.DisconnectClient(netcodeId, "You has been kicked from game");
         }
 
         public void ShutdownHost()
@@ -131,6 +145,7 @@ namespace Infrastructure.Networking
             response.Approved = true;
             response.CreatePlayerObject = false;
             response.Pending = false;
+            Debug.Log($"Connection approved: netcodeId: {clientId}, steamId: {clientSteamId}");
             OnJoinApproved?.Invoke(clientId, clientSteamId);
         }
 
@@ -139,7 +154,7 @@ namespace Infrastructure.Networking
             response.Approved = false;
             response.Reason = message;
             response.Pending = false;
-            Debug.Log($"Cllient rejected reason: {message}");
+            Debug.Log($"Connection rejected: {message}");
             OnApprovalRejected?.Invoke();
         }
 
@@ -173,7 +188,7 @@ namespace Infrastructure.Networking
         {
             if (NetcodeId == clientId)
             {
-                Debug.Log("Client connected");
+                Debug.Log("Client connected to the game lobby");
                 OnClientConnected?.Invoke();
                 return;
             }
@@ -191,8 +206,8 @@ namespace Infrastructure.Networking
             if (NetcodeId == clientId)
             {
                 string reason = NetworkManager.Singleton.DisconnectReason;
-                string reasonMessage = reason != string.Empty ? reason : "Unexpected reason";
-                Debug.Log($"Client disconnected reason: {reasonMessage}");
+                string reasonMessage = reason != string.Empty ? reason : "Unexpected error";
+                Debug.Log($"Client disconnected from game the lobby: {reasonMessage}");
 
                 UnregisterGlobalHandlers();
                 UnregisterClientHandlers();
@@ -213,11 +228,11 @@ namespace Infrastructure.Networking
         {
             if (!IsSessionOwner(senderId))
             {
-                Debug.LogWarning("Unauthorized client tried to broadcast shutdown message");
+                Debug.LogWarning($"Unauthorized client with id {senderId} tried to broadcast shutdown message");
                 return;
             }
 
-            Debug.Log("Recieved host shutdown message");
+            Debug.Log("Recieved remote host shutdown message");
             OnHostShutdown?.Invoke();
         }
 
@@ -226,7 +241,7 @@ namespace Infrastructure.Networking
         public ulong NetcodeId => NetworkManager.Singleton.LocalClientId;
         public bool IsSessionOwner(ulong id)
         {
-            return NetworkManager.Singleton.ConnectedClients[id].IsSessionOwner;
+            return id == 0;
         }
         public bool IsHost => NetworkManager.Singleton.IsHost;
         public bool IsClient => NetworkManager.Singleton.IsClient;

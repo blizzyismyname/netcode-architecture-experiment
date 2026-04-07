@@ -1,9 +1,10 @@
-using Infrastructure.Events;
-using System.Collections.Generic;
-using UnityEngine;
-using Unity.Netcode;
-using VContainer.Unity;
 using Cysharp.Threading.Tasks;
+using Infrastructure.Events;
+using Steamworks.Data;
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+using VContainer.Unity;
 
 namespace Infrastructure.Networking
 {
@@ -45,8 +46,6 @@ namespace Infrastructure.Networking
                 return;
             }
 
-            SetLobbyPrivacy(Networking.LobbyPrivacy.Private);
-
             _networkBridge.ClearIds();
             _networkBridge.RegisterIds(_steamNetworkManager.SteamId, _gameNetworkManager.NetcodeId);
 
@@ -54,21 +53,14 @@ namespace Infrastructure.Networking
             _networkEventBus.Publish(new HostStartedEvent());
         }
 
-        public void SetLobbyPrivacy(LobbyPrivacy lobbyPrivacy)
-        {
-            _steamNetworkManager.SetLobbyPrivacy(lobbyPrivacy);
-        }
-
         public void KickMemberViaSteamId(ulong steamId)
         {
-            _steamNetworkManager.KickMember(steamId);
             _gameNetworkManager.KickMember(_networkBridge.GetNetcodeId(steamId));
         }
 
         public void KickMemberViaNetcodeId(ulong netcodeId)
         {
             _gameNetworkManager.KickMember(netcodeId);
-            _steamNetworkManager.KickMember(_networkBridge.GetSteamId(netcodeId));
         }
 
         public void Shutdown()
@@ -115,14 +107,16 @@ namespace Infrastructure.Networking
 
             _gameNetworkManager.OnMemberConnected += OnMemberConnected;
             _gameNetworkManager.OnMemberDisconnected += OnMemberDisonnected;
+
+            _gameNetworkManager.OnHostShutdown += OnHostShutdownHandler;
         }
 
-        private void OnLobbyEnteredHandler()
+        private void OnLobbyEnteredHandler(Lobby lobby)
         {
             if (_gameNetworkManager.IsHost)
                 return;
 
-            Utils.Result result = _gameNetworkManager.StartClient(_steamNetworkManager.SteamId);
+            Utils.Result result = _gameNetworkManager.StartClient(_steamNetworkManager.SteamId, lobby.Owner.Id);
 
             if (result.Failed)
             {
@@ -148,6 +142,8 @@ namespace Infrastructure.Networking
             {
                 NetworkBridgeSyncUtils.SyncNetworkBridgeToAll(_gameNetworkManager, _networkBridge);
             }
+
+            Debug.Log($"Member with netcodeId {id} connected");
         }
 
         private void OnMemberDisonnected(ulong id)
@@ -156,13 +152,15 @@ namespace Infrastructure.Networking
             {
                 NetworkBridgeSyncUtils.SyncNetworkBridgeToAll(_gameNetworkManager, _networkBridge);
             }
+
+            Debug.Log($"Member with netcodeId {id} disconnected");
         }
 
         private void HandleBridgeSyncMessage(ulong senderId, FastBufferReader reader)
         {
             if (!_gameNetworkManager.IsSessionOwner(senderId))
             {
-                Debug.LogError("Received message from unauthorized client, ignoring");
+                Debug.LogError($"Received network bridge sync message from unauthorized client with id {senderId}, ignoring");
                 return;
             }
 
@@ -188,14 +186,18 @@ namespace Infrastructure.Networking
                 }
             }
 
+            Debug.Log("Network bridge sync. New bridge data: " + _networkBridge.ToString());
             _networkEventBus.Publish(new BridgeSyncEvent(_networkBridge));
+        }
+
+        private void OnHostShutdownHandler()
+        {
+            ShutdownClient();
         }
 
         #endregion
 
         public ulong GetSteamId(ulong netcodeId) => _networkBridge.GetSteamId(netcodeId);
         public ulong GetNetcodeId(ulong steamId) => _networkBridge.GetNetcodeId(steamId);
-
-        public LobbyPrivacy? LobbyPrivacy => _steamNetworkManager?.LobbyPrivacy;
     }
 }

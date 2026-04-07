@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Infrastructure.Networking
@@ -75,5 +76,11 @@ namespace Infrastructure.Networking
 
         public IReadOnlyDictionary<ulong, ulong> SteamToNet => _steamIdToNetCodeId;
         public IReadOnlyDictionary<ulong, ulong> NetToSteam => _netcodeIdToSteamId;
+
+        public override string ToString()
+        {
+            var entries = _steamIdToNetCodeId.Select(kvp => $"steamID: {kvp.Key}, netcodeID: {kvp.Value}");
+            return $"{string.Join("\n", entries)}";
+        }
     }
 }
