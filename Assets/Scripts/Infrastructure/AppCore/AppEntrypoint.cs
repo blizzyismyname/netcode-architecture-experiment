@@ -1,4 +1,5 @@
 using Infrastructure.Di;
+using Infrastructure.Factories;
 using UnityEngine;
 using VContainer;
 
@@ -10,6 +11,7 @@ namespace Infrastructure.App
         public static void Initialize()
         {
             var diContainer = SetupDiContainer();
+            SetupNetworkPrefabFactories(diContainer);
             SetupAppCore(diContainer);
         }
 
@@ -17,6 +19,12 @@ namespace Infrastructure.App
         {
             return new DiContainerBootstrap()
                 .Intiialize();
+        }
+
+        private static void SetupNetworkPrefabFactories(IObjectResolver container)
+        {
+            new NetworkFactoriesBootstrap()
+                .Initialize(container);
         }
 
         private static void SetupAppCore(IObjectResolver diContainer)

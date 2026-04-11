@@ -42,6 +42,7 @@ namespace Infrastructure.Networking
 
             if (result.Failed)
             {
+                _steamNetworkManager.LeaveLobby();
                 _networkEventBus.Publish(new NetworkErrorEvent(result));
                 return;
             }
@@ -113,7 +114,7 @@ namespace Infrastructure.Networking
 
         private void OnLobbyEnteredHandler(Lobby lobby)
         {
-            if (_gameNetworkManager.IsHost)
+            if (_steamNetworkManager.IsLobbyOwner)
                 return;
 
             Utils.Result result = _gameNetworkManager.StartClient(_steamNetworkManager.SteamId, lobby.Owner.Id);
@@ -141,6 +142,7 @@ namespace Infrastructure.Networking
             if (_gameNetworkManager.IsHost)
             {
                 NetworkBridgeSyncUtils.SyncNetworkBridgeToAll(_gameNetworkManager, _networkBridge);
+                _networkEventBus.Publish(new MemberConnectedEvent(_networkBridge.GetSteamId(id), id));
             }
 
             Debug.Log($"Member with netcodeId {id} connected");
@@ -150,6 +152,10 @@ namespace Infrastructure.Networking
         {
             if (_gameNetworkManager.IsHost)
             {
+                _networkEventBus.Publish(new MemberConnectedEvent(_networkBridge.GetSteamId(id), id));
+
+                _networkBridge.UnregisterIds(id);
+
                 NetworkBridgeSyncUtils.SyncNetworkBridgeToAll(_gameNetworkManager, _networkBridge);
             }
 

@@ -1,0 +1,41 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+using VContainer;
+
+namespace Infrastructure.Factories
+{
+    public class NetworkFactoriesBootstrap
+    {
+        private List<NetworkPrefabFactory> _factories = new List<NetworkPrefabFactory>();
+
+        public void Initialize(IObjectResolver container)
+        {
+            var config = Resources.Load<NetworkPrefabsConfig>("Configs/Infrastructure/NetworkPrefabsConfig");
+
+            if (config == null)
+            {
+                Debug.LogError("Could not find Network prefabs config");
+                return;
+            }
+
+            SetupFactories(container, config);
+            RegisterFactories();
+        }
+
+        private void SetupFactories(IObjectResolver container, NetworkPrefabsConfig config)
+        {
+            _factories.Add(new PlayerFactory(container, config.PlayerPrefab));
+        }
+
+        private void RegisterFactories()
+        {
+            var prefabHandler = NetworkManager.Singleton.PrefabHandler;
+
+            foreach (var factory in _factories)
+            {
+                prefabHandler.AddHandler(factory.Prefab, factory);
+            }
+        }
+    }
+}

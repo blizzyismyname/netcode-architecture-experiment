@@ -10,8 +10,10 @@
 //------------------------------------------------------------------------------
 
 using System;
+using System.CodeDom.Compiler;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Utilities;
 
@@ -74,6 +76,8 @@ namespace Infrastructure.Input
     /// }
     /// </code>
     /// </example>
+    /// 
+
     public partial class @InputActions: IInputActionCollection2, IDisposable
     {
         /// <summary>

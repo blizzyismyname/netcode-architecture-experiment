@@ -36,7 +36,6 @@ namespace Game.Entities
             }
         }
 
-        [Rpc(SendTo.Server)]
         public void ReduceHPRpc(int amount)
         {
             if (amount < 0 || !IsAlive) return;
@@ -46,7 +45,6 @@ namespace Game.Entities
             _currentHealth.Value = newHealth;
         }
 
-        [Rpc(SendTo.Server)]
         public void IncreaseHPRpc(int amount)
         {
             if (amount < 0 || !IsAlive) return;

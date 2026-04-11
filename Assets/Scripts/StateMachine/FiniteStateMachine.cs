@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace StateMachine
 {
-    public class FinalStateMachine
+    public class FiniteStateMachine
     {
         private readonly Dictionary<Type, IState> _states;
         private readonly List<Transition> _transitions;
@@ -13,7 +13,7 @@ namespace StateMachine
         private IState _currentStateRealization;
         private Type _currentState;
 
-        public FinalStateMachine(Dictionary<Type, IState> states, List<Transition> transitions)
+        public FiniteStateMachine(Dictionary<Type, IState> states, List<Transition> transitions)
         {
             _states = states;
             _transitions = transitions;
