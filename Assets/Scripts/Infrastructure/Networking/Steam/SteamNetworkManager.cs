@@ -22,7 +22,9 @@ namespace Infrastructure.Networking
         {
             if (_lobby.HasValue)
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError("You are alredy in lobby, can not create while in another lobby");
+#endif
                 return Utils.Result.Fail("Could not start lobby: You are alredy in lobby, can not create while in another lobby");
             }
 
@@ -32,17 +34,23 @@ namespace Infrastructure.Networking
 
                 if (lobby.HasValue)
                 {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                     Debug.Log("Created lobby");
+#endif
                 }
                 else
                 {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                     Debug.LogError($"Could not start steam lobby due to unexpected error");
+#endif
                     return Utils.Result.Fail($"Could not start steam lobby due to unexpected error");
                 }
             }
             catch (Exception e)
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError($"Steam lobby setup error: {e.Message}");
+#endif
                 return Utils.Result.Fail($"Could not start steam lobby: {e.Message}");
             }
 
@@ -51,7 +59,9 @@ namespace Infrastructure.Networking
 
         public void LeaveLobby()
         {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log("Leaving current lobby");
+#endif
             _lobby?.Leave();
             _lobby = null;
         }
@@ -77,7 +87,9 @@ namespace Infrastructure.Networking
             }
             catch (Exception e)
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError("Could not join lobby: " + e.Message);
+#endif
             }
         }
 
@@ -85,7 +97,9 @@ namespace Infrastructure.Networking
         {
             lobby.SetJoinable(true);
             lobby.SetFriendsOnly();
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log($"Lobby created: {lobby.Id}");
+#endif
         }
 
         private void OnLobbyEnteredHandler(Lobby lobby)
@@ -93,23 +107,30 @@ namespace Infrastructure.Networking
             if (_lobby.HasValue)
             {
                 lobby.Leave();
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogWarning("You can not join two lobbies at the same time");
+#endif
                 return;
             }
-
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log($"Entered lobby with id {lobby.Id}");
+#endif
             _lobby = lobby;
             OnLobbyEntered?.Invoke(lobby);
         }
 
         private void OnLobbyMemberJoin(Lobby lobby, Friend friend)
         {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log($"Member joined steam lobby with id {friend.Id}");
+#endif
         }
 
         private void OnLobbyMemberLeave(Lobby lobby, Friend friend)
         {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR   
             Debug.Log($"Member left steam lobby with id {friend.Id}");
+#endif
         }
 
         #endregion

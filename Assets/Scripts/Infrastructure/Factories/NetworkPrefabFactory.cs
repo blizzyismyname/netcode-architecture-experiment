@@ -21,7 +21,9 @@ namespace Infrastructure.Factories
 
             if (!obj.TryGetComponent<NetworkObject>(out var networkObject))
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError("Prefab does not contain NetworkObject component!");
+#endif
                 return null;
             }
 

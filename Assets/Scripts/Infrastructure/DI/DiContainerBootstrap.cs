@@ -12,7 +12,7 @@ namespace Infrastructure.Di
 {
     public class DiContainerBootstrap
     {
-        public IObjectResolver Intiialize()
+        public IObjectResolver Initialize()
         {
             var builder = new ContainerBuilder();
 
@@ -64,13 +64,17 @@ namespace Infrastructure.Di
                 
                 if (!instance.TryGetComponent<NetworkManager>(out var _))
                 {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                     Debug.Log($"NetworkManager prefab does not contain NetworkManager component");
+#endif
                     return false;
                 }
                 
                 if (!instance.TryGetComponent<FacepunchTransport>(out var transportComponent))
                 {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                     Debug.Log($"NetworkManager prefab does not contain FacepunchTransport component");
+#endif
                     return false;
                 }
 
@@ -81,7 +85,9 @@ namespace Infrastructure.Di
             }
             else
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError("NetworkManager prefab not found in Resources!");
+#endif
                 return false;
             }
         }

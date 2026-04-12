@@ -43,9 +43,13 @@ namespace Infrastructure.Networking
 
             if (!NetworkManager.Singleton.StartHost())
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError("Could not start host");
+#endif
                 _gameLobbyManager = null;
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 return Utils.Result.Fail("Could not start host");
+#endif
             }
 
             RegisterGlobalHandlers();
@@ -59,7 +63,9 @@ namespace Infrastructure.Networking
 
             if (!NetworkManager.Singleton.StartClient())
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError("Could not start client");
+#endif
                 return Utils.Result.Fail("Could not start client");
             }
 
@@ -145,7 +151,9 @@ namespace Infrastructure.Networking
             response.Approved = true;
             response.CreatePlayerObject = false;
             response.Pending = false;
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log($"Connection approved: netcodeId: {clientId}, steamId: {clientSteamId}");
+#endif
             OnJoinApproved?.Invoke(clientId, clientSteamId);
         }
 
@@ -154,7 +162,9 @@ namespace Infrastructure.Networking
             response.Approved = false;
             response.Reason = message;
             response.Pending = false;
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log($"Connection rejected: {message}");
+#endif
             OnApprovalRejected?.Invoke();
         }
 
@@ -188,7 +198,9 @@ namespace Infrastructure.Networking
         {
             if (NetcodeId == clientId)
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.Log("Client connected to the game lobby");
+#endif
                 OnClientConnected?.Invoke();
                 return;
             }
@@ -207,7 +219,9 @@ namespace Infrastructure.Networking
             {
                 string reason = NetworkManager.Singleton.DisconnectReason;
                 string reasonMessage = reason != string.Empty ? reason : "Unexpected error";
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.Log($"Client disconnected from game the lobby: {reasonMessage}");
+#endif
 
                 UnregisterGlobalHandlers();
                 UnregisterClientHandlers();
@@ -228,11 +242,14 @@ namespace Infrastructure.Networking
         {
             if (!IsSessionOwner(senderId))
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogWarning($"Unauthorized client with id {senderId} tried to broadcast shutdown message");
+#endif
                 return;
             }
-
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log("Recieved remote host shutdown message");
+#endif
             OnHostShutdown?.Invoke();
         }
 

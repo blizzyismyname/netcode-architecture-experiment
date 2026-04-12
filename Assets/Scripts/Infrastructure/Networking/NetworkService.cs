@@ -49,8 +49,9 @@ namespace Infrastructure.Networking
 
             _networkBridge.ClearIds();
             _networkBridge.RegisterIds(_steamNetworkManager.SteamId, _gameNetworkManager.NetcodeId);
-
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log("Host started");
+#endif
             _networkEventBus.Publish(new HostStartedEvent());
         }
 
@@ -83,7 +84,9 @@ namespace Infrastructure.Networking
 
         private void ShutdownClient()
         {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log("Shutting down client");
+#endif
             _gameNetworkManager.UnregisterNamedMessageHandler(NetworkBridgeSyncUtils.SYNC_BRIDGE_MSG);
             _gameNetworkManager.ShutdownClient();
             _steamNetworkManager.LeaveLobby();
@@ -92,7 +95,9 @@ namespace Infrastructure.Networking
 
         private void ShutdownHost()
         {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log("Shutting down host");
+#endif
             _gameNetworkManager.ShutdownHost();
             _steamNetworkManager.LeaveLobby();
             _networkBridge.ClearIds();
@@ -127,8 +132,9 @@ namespace Infrastructure.Networking
             }
 
             _gameNetworkManager.RegisterNamedMessageHandler(NetworkBridgeSyncUtils.SYNC_BRIDGE_MSG, HandleBridgeSyncMessage);
-
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log("Client started");
+#endif
             _networkEventBus.Publish(new ClientStartedEvent());
         }
 
@@ -144,8 +150,9 @@ namespace Infrastructure.Networking
                 NetworkBridgeSyncUtils.SyncNetworkBridgeToAll(_gameNetworkManager, _networkBridge);
                 _networkEventBus.Publish(new MemberConnectedEvent(_networkBridge.GetSteamId(id), id));
             }
-
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log($"Member with netcodeId {id} connected");
+#endif
         }
 
         private void OnMemberDisonnected(ulong id)
@@ -154,19 +161,22 @@ namespace Infrastructure.Networking
             {
                 _networkEventBus.Publish(new MemberConnectedEvent(_networkBridge.GetSteamId(id), id));
 
-                _networkBridge.UnregisterIds(id);
+                _networkBridge.UnregisterIdsUsingNetcodeId(id);
 
                 NetworkBridgeSyncUtils.SyncNetworkBridgeToAll(_gameNetworkManager, _networkBridge);
             }
-
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log($"Member with netcodeId {id} disconnected");
+#endif
         }
 
         private void HandleBridgeSyncMessage(ulong senderId, FastBufferReader reader)
         {
             if (!_gameNetworkManager.IsSessionOwner(senderId))
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError($"Received network bridge sync message from unauthorized client with id {senderId}, ignoring");
+#endif
                 return;
             }
 
@@ -191,8 +201,9 @@ namespace Infrastructure.Networking
                     _networkEventBus.Publish(new MemberDisconnectedEvent(kvp.Key, kvp.Value));
                 }
             }
-
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log("Network bridge sync. New bridge data: " + _networkBridge.ToString());
+#endif
             _networkEventBus.Publish(new BridgeSyncEvent(_networkBridge));
         }
 

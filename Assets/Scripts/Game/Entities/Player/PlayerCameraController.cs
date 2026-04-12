@@ -20,19 +20,22 @@ namespace Game.Entities
 
         public override void OnNetworkSpawn()
         {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log("OnNetworkSpawn is called");
-
+#endif
             if (IsOwner)
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.Log($"Spawned player: is owner: {IsOwner}");
+#endif
                 _camera.SetActive(true);
             }
         }
 
         public void Update()
         {
-            _yaw += _input.LookInput.x * Time.deltaTime * _settings.PlayerCameraSensetivity;
-            _pitch -= _input.LookInput.y * Time.deltaTime * _settings.PlayerCameraSensetivity;
+            _yaw += _input.LookInput.x * Time.deltaTime * _settings.PlayerCameraSensitivity;
+            _pitch -= _input.LookInput.y * Time.deltaTime * _settings.PlayerCameraSensitivity;
             _pitch = Mathf.Clamp(_pitch, -90f, 90f);
 
             _headTransform.transform.rotation = Quaternion.Euler(_pitch, _yaw, 0f);

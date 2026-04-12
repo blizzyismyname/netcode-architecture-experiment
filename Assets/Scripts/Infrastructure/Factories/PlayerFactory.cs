@@ -19,17 +19,23 @@ namespace Infrastructure.Factories
 
             if (!obj.TryGetComponent<NetworkObject>(out var networkObject))
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError("Prefab does not contain NetworkObject component!");
+#endif
                 return null;
             }
             if (!obj.TryGetComponent(out Player player))
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError("Player prefab does not contain Player script");
+#endif
                 return null;
             }
             if (!obj.TryGetComponent(out PlayerLinker linker))
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError("Player prefab does not contain PlayerLinker script");
+#endif
                 return null;
             }
 

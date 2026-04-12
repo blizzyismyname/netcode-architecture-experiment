@@ -18,7 +18,7 @@ namespace Infrastructure.App
         private static IObjectResolver SetupDiContainer()
         {
             return new DiContainerBootstrap()
-                .Intiialize();
+                .Initialize();
         }
 
         private static void SetupNetworkPrefabFactories(IObjectResolver container)

@@ -1,3 +1,5 @@
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+
 using Infrastructure.App;
 using Infrastructure.Events;
 using Infrastructure.Networking;
@@ -36,3 +38,5 @@ public class PlayerTest : NetworkBehaviour
         NetworkObject.InstantiateAndSpawn(_playerPrefab, NetworkManager.Singleton, ctx.NetcodeId);
     }
 }
+
+#endif

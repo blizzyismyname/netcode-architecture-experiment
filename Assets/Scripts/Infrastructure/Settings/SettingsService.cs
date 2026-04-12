@@ -2,19 +2,19 @@ namespace Infrastructure.Settings
 {
     public class SettingsService
     {
-        public float PlayerCameraSensetivity { get; private set; } = 5f;
+        public float PlayerCameraSensitivity { get; private set; } = 5f;
 
         public SettingsChanger GetSettingsChanger()
         {
             return new SettingsChanger()
             {
-                NewPlayerCameraSensetivity = PlayerCameraSensetivity,
+                NewPlayerCameraSensetivity = PlayerCameraSensitivity,
             };
         }
 
         public void ApplyChangedSettings(SettingsChanger settingsChanger)
         {
-            PlayerCameraSensetivity = settingsChanger.NewPlayerCameraSensetivity;
+            PlayerCameraSensitivity = settingsChanger.NewPlayerCameraSensetivity;
         }
     }
 }

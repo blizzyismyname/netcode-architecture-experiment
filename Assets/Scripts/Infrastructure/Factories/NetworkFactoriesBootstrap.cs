@@ -15,7 +15,9 @@ namespace Infrastructure.Factories
 
             if (config == null)
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError("Could not find Network prefabs config");
+#endif
                 return;
             }
 

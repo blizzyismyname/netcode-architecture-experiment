@@ -15,11 +15,20 @@ namespace Infrastructure.Networking
             _netcodeIdToSteamId[netId] = steamId;
         }
 
-        /// <summary>
-        /// Unregisters any found id in any dictionarry
-        /// </summary>
-        /// <param name="id"> Any player id </param>
-        public void UnregisterIds(ulong id)
+        public void UnregisterIdsUsingSteamId(ulong id)
+        {
+            if (_steamIdToNetCodeId.TryGetValue(id, out ulong netcodeId))
+            {
+                _steamIdToNetCodeId.Remove(id);
+                _netcodeIdToSteamId.Remove(netcodeId);
+                return;
+            }
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+            Debug.LogError("No id match found in registries");
+#endif
+        }
+
+        public void UnregisterIdsUsingNetcodeId(ulong id)
         {
             if (_netcodeIdToSteamId.TryGetValue(id, out ulong steamId))
             {
@@ -27,15 +36,9 @@ namespace Infrastructure.Networking
                 _steamIdToNetCodeId.Remove(steamId);
                 return;
             }
-
-            if (_steamIdToNetCodeId.TryGetValue(id, out ulong netcodeId))
-            {
-                _steamIdToNetCodeId.Remove(id);
-                _netcodeIdToSteamId.Remove(netcodeId);
-                return;
-            }
-
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.LogError("No id match found in registries");
+#endif
         }
 
         public ulong GetSteamId(ulong netcodeId)
@@ -44,7 +47,9 @@ namespace Infrastructure.Networking
             {
                 return steamId;
             }
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.LogError("No netcode id match found");
+#endif
             return 0;
         }
 
@@ -54,7 +59,9 @@ namespace Infrastructure.Networking
             {
                 return netcodeId;
             }
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.LogError("No steam id match found");
+#endif
             return 0;
         }
 

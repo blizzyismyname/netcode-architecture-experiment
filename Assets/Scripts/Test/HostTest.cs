@@ -1,3 +1,5 @@
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+
 using Infrastructure.App;
 using Infrastructure.Networking;
 using UnityEngine;
@@ -24,3 +26,5 @@ public class HostTest : MonoBehaviour
         _networkService.Shutdown();
     }
 }
+
+#endif
