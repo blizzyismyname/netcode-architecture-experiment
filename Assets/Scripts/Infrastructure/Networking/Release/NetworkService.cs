@@ -8,7 +8,7 @@ using VContainer.Unity;
 
 namespace Infrastructure.Networking
 {
-    public class NetworkService : IInitializable
+    public class NetworkService : IInitializable, INetworkService
     {
         private SteamNetworkManager _steamNetworkManager;
         private GameNetworkManager _gameNetworkManager;
@@ -49,18 +49,18 @@ namespace Infrastructure.Networking
 
             _networkBridge.ClearIds();
             _networkBridge.RegisterIds(_steamNetworkManager.SteamId, _gameNetworkManager.NetcodeId);
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.Log("Host started");
-#endif
             _networkEventBus.Publish(new HostStartedEvent());
         }
 
-        public void KickMemberViaSteamId(ulong steamId)
+        public UniTaskVoid StartClientAsync()
         {
-            _gameNetworkManager.KickMember(_networkBridge.GetNetcodeId(steamId));
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+            Debug.LogWarning("Manual client start is not supported in network service release version");
+#endif
+            return new UniTaskVoid();
         }
 
-        public void KickMemberViaNetcodeId(ulong netcodeId)
+        public void KickMember(ulong netcodeId)
         {
             _gameNetworkManager.KickMember(netcodeId);
         }
@@ -84,9 +84,6 @@ namespace Infrastructure.Networking
 
         private void ShutdownClient()
         {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.Log("Shutting down client");
-#endif
             _gameNetworkManager.UnregisterNamedMessageHandler(NetworkBridgeSyncUtils.SYNC_BRIDGE_MSG);
             _gameNetworkManager.ShutdownClient();
             _steamNetworkManager.LeaveLobby();
@@ -95,9 +92,6 @@ namespace Infrastructure.Networking
 
         private void ShutdownHost()
         {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.Log("Shutting down host");
-#endif
             _gameNetworkManager.ShutdownHost();
             _steamNetworkManager.LeaveLobby();
             _networkBridge.ClearIds();
@@ -108,6 +102,7 @@ namespace Infrastructure.Networking
         private void RegisterHandlers()
         {
             _steamNetworkManager.OnLobbyEntered += OnLobbyEnteredHandler;
+            _gameNetworkManager.OnClientDisconnected += OnClientDisconnectedHandler;
 
             _gameNetworkManager.OnJoinApproved += OnJoinApprovedHandler;
 
@@ -136,6 +131,12 @@ namespace Infrastructure.Networking
             Debug.Log("Client started");
 #endif
             _networkEventBus.Publish(new ClientStartedEvent());
+        }
+
+        private void OnClientDisconnectedHandler(string reason)
+        {
+            _networkEventBus.Publish(new NetworkErrorEvent(Utils.Result.Fail(reason)));
+            _steamNetworkManager.LeaveLobby();
         }
 
         private void OnJoinApprovedHandler(ulong netcodeId, ulong steamId)

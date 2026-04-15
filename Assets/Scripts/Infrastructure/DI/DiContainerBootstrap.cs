@@ -37,6 +37,18 @@ namespace Infrastructure.Di
             builder.RegisterEntryPoint<PlayerInput>(Lifetime.Singleton).AsSelf();
         }
 
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+        private void RegisterNetworkLayer(ContainerBuilder builder)
+        {
+            if (!InstantiateNetworkManager())
+                return;
+
+            builder.Register<NetworkEventBus>(Lifetime.Singleton).AsSelf();
+
+            builder.RegisterEntryPoint<DevGameNetworkManager>(Lifetime.Singleton).AsSelf();
+            builder.RegisterEntryPoint<DevNetworkService>(Lifetime.Singleton).As<INetworkService>();
+        }
+#else
         private void RegisterNetworkLayer(ContainerBuilder builder)
         {
             if (!InstantiateNetworkManager(out var transport))
@@ -48,9 +60,38 @@ namespace Infrastructure.Di
 
             builder.RegisterEntryPoint<GameNetworkManager>(Lifetime.Singleton).AsSelf();
             builder.RegisterEntryPoint<SteamNetworkManager>(Lifetime.Singleton).AsSelf();
-            builder.RegisterEntryPoint<NetworkService>(Lifetime.Singleton).AsSelf();
+            builder.RegisterEntryPoint<NetworkService>(Lifetime.Singleton).As<INetworkService>();
         }
+#endif
 
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+        private bool InstantiateNetworkManager()
+        {
+            var prefab = Resources.Load<GameObject>("Prefabs/Networking/DevNetworkManagerPrefab");
+
+            if (prefab != null)
+            {
+                var instance = Object.Instantiate(prefab);
+                instance.name = "NetworkManager";
+                Object.DontDestroyOnLoad(instance);
+
+                if (!instance.TryGetComponent<NetworkManager>(out var _))
+                {
+                    Debug.Log($"NetworkManager prefab does not contain NetworkManager component");
+                    return false;
+                }
+
+                Debug.Log($"NetworkManager initialized: {NetworkManager.Singleton != null}");
+
+                return true;
+            }
+            else
+            {
+                Debug.LogError("NetworkManager prefab not found in Resources!");
+                return false;
+            }
+        }
+#else
         private bool InstantiateNetworkManager(out FacepunchTransport transport)
         {
             transport = null;
@@ -64,17 +105,11 @@ namespace Infrastructure.Di
                 
                 if (!instance.TryGetComponent<NetworkManager>(out var _))
                 {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                    Debug.Log($"NetworkManager prefab does not contain NetworkManager component");
-#endif
                     return false;
                 }
                 
                 if (!instance.TryGetComponent<FacepunchTransport>(out var transportComponent))
                 {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                    Debug.Log($"NetworkManager prefab does not contain FacepunchTransport component");
-#endif
                     return false;
                 }
 
@@ -85,16 +120,14 @@ namespace Infrastructure.Di
             }
             else
             {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                Debug.LogError("NetworkManager prefab not found in Resources!");
-#endif
                 return false;
             }
         }
+#endif
 
         public void ResolveNonLazy(IObjectResolver container)
         {
-            container.Resolve<NetworkService>();
+            container.Resolve<INetworkService>();
         }
     }
 }

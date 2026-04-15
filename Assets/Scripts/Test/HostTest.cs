@@ -1,5 +1,3 @@
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-
 using Infrastructure.App;
 using Infrastructure.Networking;
 using UnityEngine;
@@ -7,7 +5,7 @@ using VContainer;
 
 public class HostTest : MonoBehaviour
 {
-    [Inject] private NetworkService _networkService;
+    [Inject] private INetworkService _networkService;
 
     void Start()
     {
@@ -20,11 +18,15 @@ public class HostTest : MonoBehaviour
         _networkService.StartHostAsync().Forget();
     }
 
+    [ContextMenu("StartClient")]
+    public void StartClient()
+    {
+        _networkService.StartClientAsync().Forget();
+    }
+
     [ContextMenu("Shutdown")]
     public void Shutdown()
     {
         _networkService.Shutdown();
     }
 }
-
-#endif

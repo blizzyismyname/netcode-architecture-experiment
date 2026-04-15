@@ -1,5 +1,3 @@
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-
 using Infrastructure.App;
 using Infrastructure.Events;
 using Infrastructure.Networking;
@@ -9,7 +7,7 @@ using UnityEngine;
 
 public class PlayerTest : NetworkBehaviour
 {
-    [Inject] private NetworkService _networkService;
+    [Inject] private INetworkService _networkService;
     [Inject] private NetworkEventBus _networkEventBus;
     [SerializeField] private GameObject _playerPrefab;
 
@@ -38,5 +36,3 @@ public class PlayerTest : NetworkBehaviour
         NetworkObject.InstantiateAndSpawn(_playerPrefab, NetworkManager.Singleton, ctx.NetcodeId);
     }
 }
-
-#endif
