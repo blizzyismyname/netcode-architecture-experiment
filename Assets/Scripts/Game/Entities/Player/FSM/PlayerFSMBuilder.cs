@@ -7,12 +7,12 @@ namespace Game.Entities
 {
     public class PlayerFSMbuilder
     {
-        public FiniteStateMachine BuildFSM(PlayerLocomotion playerLocomotion, PlayerInput playerInput, PlayerConfig playerConfig)
+        public static FiniteStateMachine BuildFSM(PlayerLocomotion playerLocomotion, PlayerConfig playerConfig)
         {
             var states = new Dictionary<Type, IState>()
             {
                 [typeof(PlayerIdleState)] = new PlayerIdleState(playerLocomotion),
-                [typeof(PlayerMoveState)] = new PlayerMoveState(playerLocomotion, playerInput, playerConfig)
+                [typeof(PlayerMoveState)] = new PlayerMoveState(playerLocomotion, playerConfig)
             };
 
             var transitionsBuilder = new StateMachineTransitionBuilder();
@@ -20,14 +20,14 @@ namespace Game.Entities
             transitionsBuilder.Register(
                 typeof(PlayerMoveState), 
                 new HashSet<Type>() { typeof(PlayerMoveState), typeof(PlayerIdleState) },
-                () => playerInput.MoveInput.sqrMagnitude > float.Epsilon,
+                (InputSnapshot snapshot) => snapshot.InputVector.sqrMagnitude > float.Epsilon,
                 0
                 );
 
             transitionsBuilder.Register(
                 typeof(PlayerIdleState), 
                 new HashSet<Type>() { typeof(PlayerIdleState), typeof(PlayerMoveState) },
-                () => true,
+                (InputSnapshot _) => true,
                 -1
                 );
 

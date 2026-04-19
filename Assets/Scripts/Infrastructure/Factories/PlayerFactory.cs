@@ -41,12 +41,11 @@ namespace Infrastructure.Factories
 
             SetupHealth(linker);
 
-            if (NetworkManager.Singleton.LocalClientId == ownerClientId)
-            {
-                var playerLocomotion = SetupLocomotion(linker);
+            var playerLocomotion = SetupLocomotion(linker);
+            var stateMachine = PlayerFSMbuilder.BuildFSM(playerLocomotion, linker.Config);
 
-                player.Initialize(playerLocomotion, linker.Config);
-            }
+
+            player.Initialize(playerLocomotion, stateMachine);
 
             return networkObject;
         }

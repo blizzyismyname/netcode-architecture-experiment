@@ -13,6 +13,10 @@ namespace Infrastructure.App
             var diContainer = SetupDiContainer();
             SetupNetworkPrefabFactories(diContainer);
             SetupAppCore(diContainer);
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            Application.targetFrameRate = 60;
+#endif
         }
 
         private static IObjectResolver SetupDiContainer()

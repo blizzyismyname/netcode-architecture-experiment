@@ -1,3 +1,4 @@
+using Infrastructure.Input;
 using StateMachine;
 
 namespace Game.Entities
@@ -17,13 +18,13 @@ namespace Game.Entities
         {
         }
 
-        public void Exit()
-        {
-        }
-
-        public void Tick()
+        public void Tick(InputSnapshot inputSnapshot)
         {
             _playerLocomotion.ApplyGroundedGravity();
+        }
+
+        public void Exit()
+        {
         }
     }
 }

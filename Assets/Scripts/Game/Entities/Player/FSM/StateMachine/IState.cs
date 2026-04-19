@@ -1,3 +1,5 @@
+using Infrastructure.Input;
+
 namespace StateMachine
 {
     public interface IState
@@ -7,7 +9,7 @@ namespace StateMachine
         /// </summary>
         bool IsSatisfied { get; }
         void Enter();
-        void Tick();
+        void Tick(InputSnapshot inputSnapshot);
         void Exit();
     }
 }

@@ -1,18 +1,17 @@
 using Infrastructure.Input;
 using StateMachine;
+using UnityEngine;
 
 namespace Game.Entities
 {
     public class PlayerMoveState : IState
     {
         private readonly PlayerLocomotion _playerLocomotion;
-        private readonly PlayerInput _playerInput;
         private readonly PlayerConfig _playerConfig;
 
-        public PlayerMoveState(PlayerLocomotion playerLocomotion, PlayerInput playerInput, PlayerConfig playerConfig)
+        public PlayerMoveState(PlayerLocomotion playerLocomotion, PlayerConfig playerConfig)
         {
             _playerLocomotion = playerLocomotion;
-            _playerInput = playerInput;
             _playerConfig = playerConfig;
         }
 
@@ -27,10 +26,10 @@ namespace Game.Entities
             _playerLocomotion.StopHorizontalMovement();
         }
 
-        public void Tick()
+        public void Tick(InputSnapshot inputSnapshot)
         {
             _playerLocomotion.ApplyGroundedGravity();
-            _playerLocomotion.Move(_playerInput.MoveInput, _playerConfig.MovementSpeed);
+            _playerLocomotion.Move(new Vector2(inputSnapshot.MoveX, inputSnapshot.MoveY), _playerConfig.MovementSpeed);
         }
     }
 }

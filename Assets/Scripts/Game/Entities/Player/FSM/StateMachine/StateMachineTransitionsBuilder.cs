@@ -1,3 +1,4 @@
+using Infrastructure.Input;
 using System;
 using System.Collections.Generic;
 
@@ -7,7 +8,7 @@ namespace StateMachine
     {
         private List<Transition> _transitions = new List<Transition>();
 
-        public void Register(Type to, HashSet<Type> from, Func<bool> condition, int priority)
+        public void Register(Type to, HashSet<Type> from, Func<InputSnapshot, bool> condition, int priority)
         {
             _transitions.Add(new Transition(
                 to,

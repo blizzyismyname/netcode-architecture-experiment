@@ -1,3 +1,4 @@
+using Infrastructure.Input;
 using System;
 using System.Collections.Generic;
 
@@ -26,17 +27,17 @@ namespace StateMachine
             _currentState = state;
         }
 
-        public void Tick()
+        public void Tick(InputSnapshot inputSnapshot)
         {
-            _currentStateRealization.Tick();
+            _currentStateRealization.Tick(inputSnapshot);
 
-            var state = SelectNextState();
+            var state = SelectNextState(inputSnapshot);
 
             if (state.Item2 != _currentState)
                 TransitionTo(state.Item1, state.Item2);
         }
 
-        private (IState, Type) SelectNextState()
+        private (IState, Type) SelectNextState(InputSnapshot inputSnapshot)
         {
             if (!_currentStateRealization.IsSatisfied)
                 return (_currentStateRealization, _currentState);
@@ -47,7 +48,7 @@ namespace StateMachine
 
             foreach (var transition in _transitions)
             {
-                if (!transition.IsSatisfied)
+                if (!transition.IsSatisfied(inputSnapshot))
                     continue;
 
                 if (!transition.From.Contains(_currentState))

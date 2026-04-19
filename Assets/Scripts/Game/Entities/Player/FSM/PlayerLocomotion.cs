@@ -1,3 +1,4 @@
+using Infrastructure.Networking;
 using UnityEngine;
 
 namespace Game.Entities
@@ -45,9 +46,9 @@ namespace Game.Entities
             _inertiaMovement = new Vector3(_inertiaMovement.x, _config.GroundedGravity, _inertiaMovement.z);
         }
 
-        public void ApplyInertia()
+        public void ApplyMovement()
         {
-            _cc.Move(_inertiaMovement * Time.deltaTime);
+            _cc.Move(_inertiaMovement * Constants.SIMULATION_DELTA_TIME);
         }
     }
 }
