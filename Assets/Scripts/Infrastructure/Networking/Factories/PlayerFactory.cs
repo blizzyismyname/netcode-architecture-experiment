@@ -39,25 +39,43 @@ namespace Infrastructure.Factories
                 return null;
             }
 
-            SetupHealth(linker);
-
-            var playerLocomotion = SetupLocomotion(linker);
-            var stateMachine = PlayerFSMbuilder.BuildFSM(playerLocomotion, linker.Config);
-
-
-            player.Initialize(playerLocomotion, stateMachine);
+            SetupPlayer(player, linker, networkObject);
 
             return networkObject;
         }
 
-        private void SetupHealth(PlayerLinker linker)
+        private void SetupPlayer(Player player, PlayerLinker linker, NetworkObject networkObject)
         {
-            linker.Health.Initialize(linker.Config.MaxHealth);
-        }
+            var playerConfig = linker.Config;
 
-        private PlayerLocomotion SetupLocomotion(PlayerLinker linker)
-        {
-            return new PlayerLocomotion(linker.CharacterController, linker.PlayerTransform, linker.Config);
+            var groundChecker = new SurfaceChecker(playerConfig.GroundCheckerConfig, linker.PlayerTransform);
+            var ceilingChecker = new SurfaceChecker(playerConfig.CeilingCheckerConfig, linker.PlayerTransform);
+
+            var coyoteTimeHandler = new PlayerCoyoteTimeHandler(groundChecker, playerConfig);
+            var jumpBufferHandler = new PlayerJumpBufferHandler(playerConfig);
+
+            var playerLocomotion = new PlayerLocomotion(linker.CharacterController, linker.PlayerTransform, linker.Config);
+            var stateMachine = PlayerFSMbuilder.BuildFSM(
+                playerLocomotion, 
+                playerConfig,
+                groundChecker,
+                ceilingChecker,
+                coyoteTimeHandler,
+                jumpBufferHandler
+                );
+
+
+            linker.Health.Initialize(playerConfig.MaxHealth);
+
+            player.Construct(
+                playerLocomotion,
+                stateMachine,
+                jumpBufferHandler,
+                coyoteTimeHandler,
+                groundChecker,
+                ceilingChecker
+                );
+            player.Initialize();
         }
     }
 }

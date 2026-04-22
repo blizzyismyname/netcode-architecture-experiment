@@ -11,6 +11,8 @@ namespace Infrastructure.Input
         public Vector2 LookInput { get; private set; }
         public Vector2 MoveInput { get; private set; }
         public bool Jump { get; private set; }
+        public bool Crouch { get; private set; }
+        public bool Sprint { get; private set; }
 
         public PlayerInput(InputActions inputActions)
         {
@@ -34,6 +36,12 @@ namespace Infrastructure.Input
 
             _inputActions.Player.Jump.started += HandleJumpInputStarted;
             _inputActions.Player.Jump.canceled += HandleJumpInputCanceled;
+
+            _inputActions.Player.Sprint.started += HandleSprintInputStarted;
+            _inputActions.Player.Sprint.canceled += HandleSprintInputCanceled;
+
+            _inputActions.Player.Crouch.started += HandleCrouchInputStarted;
+            _inputActions.Player.Crouch.canceled += HandleCrouchInputCanceled;
         }
 
         private void HandleLookInputPerformed(InputAction.CallbackContext ctx)
@@ -63,6 +71,24 @@ namespace Infrastructure.Input
             Jump = false;
         }
 
+        private void HandleSprintInputStarted(InputAction.CallbackContext _)
+        {
+            Sprint = true;
+        }
+        private void HandleSprintInputCanceled(InputAction.CallbackContext _)
+        {
+            Sprint = false;
+        }
+
+        private void HandleCrouchInputStarted(InputAction.CallbackContext _)
+        {
+            Crouch = true;
+        }
+        private void HandleCrouchInputCanceled(InputAction.CallbackContext _)
+        {
+            Crouch = false;
+        }
+
 
 
         public void Disable()
@@ -85,7 +111,9 @@ namespace Infrastructure.Input
                 MoveY = MoveInput.y,
                 LookDeltaX = LookInput.x,
                 LookDeltaY = LookInput.y,
-                Jump = Jump
+                Jump = Jump,
+                Crouch = Crouch,
+                Sprint = Sprint
             };
         }
     }

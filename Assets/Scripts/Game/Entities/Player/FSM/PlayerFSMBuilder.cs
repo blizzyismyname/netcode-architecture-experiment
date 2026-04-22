@@ -1,32 +1,71 @@
 using Infrastructure.Input;
 using StateMachine;
-using System;
 using System.Collections.Generic;
 
 namespace Game.Entities
 {
     public class PlayerFSMbuilder
     {
-        public static FiniteStateMachine BuildFSM(PlayerLocomotion playerLocomotion, PlayerConfig playerConfig)
+        public static FiniteStateMachine BuildFSM(
+            PlayerLocomotion playerLocomotion, 
+            PlayerConfig playerConfig,
+            SurfaceChecker groundChecker,
+            SurfaceChecker ceilingChecker,
+            PlayerCoyoteTimeHandler coyoteTimeHandler,
+            PlayerJumpBufferHandler jumpBufferHandler)
         {
-            var states = new Dictionary<Type, IState>()
+            var states = new Dictionary<States, IState>()
             {
-                [typeof(PlayerIdleState)] = new PlayerIdleState(playerLocomotion),
-                [typeof(PlayerMoveState)] = new PlayerMoveState(playerLocomotion, playerConfig)
+                [States.Player_Idle] = new PlayerIdleState(playerLocomotion),
+                [States.Player_Walk] = new PlayerWalkState(playerLocomotion, playerConfig),
+                [States.Player_Sprint] = new PlayerSprintState(playerLocomotion, playerConfig),
+                [States.Player_Crouch] = new PlayerCrouchState(playerLocomotion, ceilingChecker, playerConfig),
+                [States.Player_Fall] = new PlayerFallState(playerLocomotion),
+                [States.Player_Jump] = new PlayerJumpState(playerLocomotion)
             };
 
             var transitionsBuilder = new StateMachineTransitionBuilder();
 
             transitionsBuilder.Register(
-                typeof(PlayerMoveState), 
-                new HashSet<Type>() { typeof(PlayerMoveState), typeof(PlayerIdleState) },
+                States.Player_Walk, 
+                new HashSet<States>() { States.Player_Idle, States.Player_Walk, States.Player_Fall, States.Player_Sprint, States.Player_Crouch, States.Player_Jump },
                 (InputSnapshot snapshot) => snapshot.InputVector.sqrMagnitude > float.Epsilon,
                 0
                 );
 
             transitionsBuilder.Register(
-                typeof(PlayerIdleState), 
-                new HashSet<Type>() { typeof(PlayerIdleState), typeof(PlayerMoveState) },
+                States.Player_Sprint, 
+                new HashSet<States>() { States.Player_Idle, States.Player_Walk, States.Player_Fall, States.Player_Sprint, States.Player_Crouch, States.Player_Jump },
+                (InputSnapshot snapshot) => 
+                snapshot.InputVector.sqrMagnitude > float.Epsilon 
+                && snapshot.Sprint,
+                1
+                );
+
+            transitionsBuilder.Register(
+                States.Player_Jump, 
+                new HashSet<States>() { States.Player_Idle, States.Player_Walk, States.Player_Sprint, States.Player_Crouch },
+                (InputSnapshot snapshot) => coyoteTimeHandler.CoyoteTime && jumpBufferHandler.JumpBuffer,
+                2
+                );
+
+            transitionsBuilder.Register(
+                States.Player_Crouch, 
+                new HashSet<States>() { States.Player_Idle, States.Player_Walk, States.Player_Fall, States.Player_Sprint, States.Player_Crouch, States.Player_Jump },
+                (InputSnapshot snapshot) => snapshot.Crouch,
+                3
+                );
+
+            transitionsBuilder.Register(
+                States.Player_Fall, 
+                new HashSet<States>() { States.Player_Idle, States.Player_Walk, States.Player_Fall, States.Player_Sprint, States.Player_Crouch, States.Player_Jump },
+                (InputSnapshot snapshot) => !groundChecker.Intersected,
+                4
+                );
+
+            transitionsBuilder.Register(
+                States.Player_Idle, 
+                new HashSet<States>() { States.Player_Idle, States.Player_Walk, States.Player_Fall, States.Player_Sprint, States.Player_Crouch, States.Player_Jump },
                 (InputSnapshot _) => true,
                 -1
                 );
@@ -34,7 +73,7 @@ namespace Game.Entities
             var transitions = transitionsBuilder.Build();
 
             var fSM = new FiniteStateMachine(states, transitions);
-            fSM.SetInitialState(typeof(PlayerIdleState));
+            fSM.SetInitialState(States.Player_Idle);
 
             return fSM;
         }

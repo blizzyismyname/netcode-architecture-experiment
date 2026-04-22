@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 282d5e3cef2773c40bf9a0bdad02443b, type: 3}
   m_Name: PlayerCameraConfig
   m_EditorClassIdentifier: Assembly-CSharp::Game.Entities.PlayerCameraConfig
-  DefaultCameraSensetivity: 10.9
+  DefaultCameraSensetivity: 8.96

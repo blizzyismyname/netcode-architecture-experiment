@@ -1,30 +1,31 @@
 using Infrastructure.Input;
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace StateMachine
 {
     public class FiniteStateMachine
     {
-        private readonly Dictionary<Type, IState> _states;
+        private readonly Dictionary<States, IState> _states;
         private readonly List<Transition> _transitions;
 
-        public event Action<Type> OnStateChange;
+        public event Action<States> OnStateChange;
 
+        public States State { get; private set; }
         private IState _currentStateRealization;
-        private Type _currentState;
 
-        public FiniteStateMachine(Dictionary<Type, IState> states, List<Transition> transitions)
+        public FiniteStateMachine(Dictionary<States, IState> states, List<Transition> transitions)
         {
             _states = states;
             _transitions = transitions;
         }
 
-        public void SetInitialState(Type state)
+        public void SetInitialState(States state)
         {
             _currentStateRealization = _states.GetValueOrDefault(state);
             _currentStateRealization.Enter();
-            _currentState = state;
+            State = state;
         }
 
         public void Tick(InputSnapshot inputSnapshot)
@@ -33,16 +34,16 @@ namespace StateMachine
 
             var state = SelectNextState(inputSnapshot);
 
-            if (state.Item2 != _currentState)
+            if (state.Item2 != State)
                 TransitionTo(state.Item1, state.Item2);
         }
 
-        private (IState, Type) SelectNextState(InputSnapshot inputSnapshot)
+        private (IState, States) SelectNextState(InputSnapshot inputSnapshot)
         {
             if (!_currentStateRealization.IsSatisfied)
-                return (_currentStateRealization, _currentState);
+                return (_currentStateRealization, State);
 
-            var nextState = _currentState;
+            var nextState = State;
             var nextStateRelization = _currentStateRealization;
             int priority = int.MinValue;
 
@@ -51,7 +52,7 @@ namespace StateMachine
                 if (!transition.IsSatisfied(inputSnapshot))
                     continue;
 
-                if (!transition.From.Contains(_currentState))
+                if (!transition.From.Contains(State))
                     continue;
 
                 if (_states.TryGetValue(transition.To, out var state) && transition.Priority > priority)
@@ -65,11 +66,11 @@ namespace StateMachine
             return (nextStateRelization, nextState);
         }
 
-        private void TransitionTo(IState stateRealization, Type state)
+        private void TransitionTo(IState stateRealization, States state)
         {
             _currentStateRealization?.Exit();
             _currentStateRealization = stateRealization;
-            _currentState = state;
+            State = state;
             _currentStateRealization?.Enter();
             OnStateChange?.Invoke(state);
         }

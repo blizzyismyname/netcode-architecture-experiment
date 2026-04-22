@@ -6,12 +6,12 @@ namespace StateMachine
 {
     public readonly struct Transition
     {
-        public readonly Type To;
-        public readonly HashSet<Type> From;
+        public readonly States To;
+        public readonly HashSet<States> From;
         public readonly Func<InputSnapshot, bool> EnterCondition;
         public readonly int Priority;
 
-        public Transition(Type to, HashSet<Type> from, Func<InputSnapshot, bool> enterCondition, int priority)
+        public Transition(States to, HashSet<States> from, Func<InputSnapshot, bool> enterCondition, int priority)
         {
             To = to;
             From = from;

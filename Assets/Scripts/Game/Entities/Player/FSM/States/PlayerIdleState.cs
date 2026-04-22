@@ -16,6 +16,7 @@ namespace Game.Entities
 
         public void Enter()
         {
+            _playerLocomotion.StopHorizontalMovement();
         }
 
         public void Tick(InputSnapshot inputSnapshot)

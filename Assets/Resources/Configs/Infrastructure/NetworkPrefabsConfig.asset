@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c953f9b06763838409d45807ec29582e, type: 3}
   m_Name: NetworkPrefabsConfig
   m_EditorClassIdentifier: Assembly-CSharp::Infrastructure.Factories.NetworkPrefabsConfig
-  <PlayerPrefab>k__BackingField: {fileID: 5668888529889496887, guid: bf20f2229c4cc404b90001d8d6c82981, type: 3}
+  <PlayerPrefab>k__BackingField: {fileID: 7498361113772994502, guid: bf20f2229c4cc404b90001d8d6c82981, type: 3}

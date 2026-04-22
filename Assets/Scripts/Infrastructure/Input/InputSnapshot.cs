@@ -10,6 +10,8 @@ namespace Infrastructure.Input
         public float MoveX;
         public float MoveY;
         public bool Jump;
+        public bool Crouch;
+        public bool Sprint;
 
         public float LookDeltaX;
         public float LookDeltaY;
@@ -42,12 +44,16 @@ namespace Infrastructure.Input
             if (serializer.IsWriter)
             {
                 if (Jump) buttons |= 1;
+                if (Crouch) buttons |= (1 << 1);
+                if (Sprint) buttons |= (1 << 2);
                 serializer.SerializeValue(ref buttons);
             }
             else
             {
                 serializer.SerializeValue(ref buttons);
                 Jump = (buttons & 1) != 0;
+                Crouch = (buttons & (1 << 1)) != 0;
+                Sprint = (buttons & (1 << 2)) != 0;
             }
 
             serializer.SerializeValue(ref LookDeltaX);

@@ -5,11 +5,11 @@ namespace Game.Entities
 {
     public class PlayerLocomotion
     {
-        private CharacterController _cc;
-        private Transform _playerTransform;
-        private PlayerConfig _config;
+        private readonly CharacterController _cc;
+        private readonly Transform _playerTransform;
+        private readonly PlayerConfig _config;
 
-        private Vector3 _inertiaMovement;
+        public Vector3 Velocity { get; private set; }
 
         public PlayerLocomotion(CharacterController cc, Transform playerTransform, PlayerConfig playerConfig)
         {
@@ -23,32 +23,32 @@ namespace Game.Entities
             Vector2 dir = input.normalized;
             Vector3 localDir = _playerTransform.TransformDirection(new Vector3(dir.x, 0f, dir.y));
 
-            _inertiaMovement = new Vector3(localDir.x * speed, _inertiaMovement.y, localDir.z * speed);
+            Velocity = new Vector3(localDir.x * speed, Velocity.y, localDir.z * speed);
         }
 
         public void StopHorizontalMovement()
         {
-            _inertiaMovement = new Vector3(0f, _inertiaMovement.y, 0f);
+            Velocity = new Vector3(0f, Velocity.y, 0f);
         }
 
         public void Jump()
         {
-            _inertiaMovement = new Vector3(_inertiaMovement.x, _config.JumpForce, _inertiaMovement.z);
+            Velocity = new Vector3(Velocity.x, _config.JumpForce, Velocity.z);
         }
 
         public void ApplyGravity()
         {
-            _inertiaMovement = new Vector3(_inertiaMovement.x, _inertiaMovement.y + _config.Gravity, _inertiaMovement.z);
+            Velocity = new Vector3(Velocity.x, Velocity.y + _config.Gravity * Constants.SIMULATION_DELTA_TIME, Velocity.z);
         }
 
         public void ApplyGroundedGravity()
         {
-            _inertiaMovement = new Vector3(_inertiaMovement.x, _config.GroundedGravity, _inertiaMovement.z);
+            Velocity = new Vector3(Velocity.x, _config.GroundedGravity, Velocity.z);
         }
 
         public void ApplyMovement()
         {
-            _cc.Move(_inertiaMovement * Constants.SIMULATION_DELTA_TIME);
+            _cc.Move(Velocity * Constants.SIMULATION_DELTA_TIME);
         }
     }
 }

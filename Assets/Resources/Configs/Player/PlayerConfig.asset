@@ -12,8 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: decd43015e972f64191c74418141d97f, type: 3}
   m_Name: PlayerConfig
   m_EditorClassIdentifier: Assembly-CSharp::Game.Entities.PlayerConfig
-  <MovementSpeed>k__BackingField: 2
-  <JumpForce>k__BackingField: 0
+  <MaxHealth>k__BackingField: 100
+  <WalkMovementSpeed>k__BackingField: 2
+  <CrouchMovementSpeed>k__BackingField: 1
+  <SprintMovementSpeed>k__BackingField: 3
+  <JumpForce>k__BackingField: 3
+  <JumpBufferTime>k__BackingField: 0.3
+  <CoyoteTime>k__BackingField: 0.2
   <Gravity>k__BackingField: -9.81
   <GroundedGravity>k__BackingField: -2
-  <MaxHealth>k__BackingField: 100
+  <GroundCheckerConfig>k__BackingField: {fileID: 11400000, guid: c374200a18e45d14fb65246962395978, type: 2}
+  <CeilingCheckerConfig>k__BackingField: {fileID: 11400000, guid: c0c583e954416ac41a48c67f040a3896, type: 2}

@@ -7,7 +7,7 @@ public class HostTest : MonoBehaviour
 {
     [Inject] private INetworkService _networkService;
 
-    void Start()
+    private void Start()
     {
         App.Instance.ProjectContainer.Inject(this);
     }
