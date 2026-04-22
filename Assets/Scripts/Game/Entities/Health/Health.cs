@@ -6,13 +6,14 @@ namespace Game.Entities
 {
     public class Health : NetworkBehaviour
     {
+        public readonly int MaxHealth;
+
         public event Action<int, int> OnHealthChange;
         public event Action OnDeath;
 
-        private NetworkVariable<int> _maxHealth = new NetworkVariable<int>();
-        private NetworkVariable<int> _currentHealth = new NetworkVariable<int>();
+        private NetworkVariable<int> _maxHealth = new NetworkVariable<int>(writePerm: NetworkVariableWritePermission.Server);
+        private NetworkVariable<int> _currentHealth = new NetworkVariable<int>(writePerm: NetworkVariableWritePermission.Server);
 
-        public readonly int MaxHealth;
         public bool IsAlive => _currentHealth.Value > 0;
 
         public void Initialize(int maxHealth)

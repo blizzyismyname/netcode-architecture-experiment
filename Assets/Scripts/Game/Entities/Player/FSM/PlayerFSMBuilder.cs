@@ -6,7 +6,7 @@ namespace Game.Entities
 {
     public class PlayerFSMbuilder
     {
-        public static FiniteStateMachine BuildFSM(
+        public static FiniteStateMachine Build(
             PlayerLocomotion playerLocomotion, 
             PlayerConfig playerConfig,
             SurfaceChecker groundChecker,

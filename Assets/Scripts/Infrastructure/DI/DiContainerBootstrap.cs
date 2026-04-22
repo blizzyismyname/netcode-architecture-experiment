@@ -6,7 +6,6 @@ using Infrastructure.Input;
 using VContainer.Unity;
 using Unity.Netcode;
 using UnityEngine;
-using Netcode.Transports.Facepunch;
 
 namespace Infrastructure.Di
 {

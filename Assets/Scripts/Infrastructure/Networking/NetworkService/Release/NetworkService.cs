@@ -10,10 +10,10 @@ namespace Infrastructure.Networking
 {
     public class NetworkService : IInitializable, INetworkService
     {
-        private SteamNetworkManager _steamNetworkManager;
-        private GameNetworkManager _gameNetworkManager;
-        private NetworkEventBus _networkEventBus;
-        private NetworkBridge _networkBridge;
+        private readonly SteamNetworkManager _steamNetworkManager;
+        private readonly GameNetworkManager _gameNetworkManager;
+        private readonly NetworkEventBus _networkEventBus;
+        private readonly NetworkBridge _networkBridge;
 
         public NetworkService(SteamNetworkManager steamNetworkManager, GameNetworkManager gameNetworkManager, NetworkBridge networkBridge, NetworkEventBus networkEventBus)
         {

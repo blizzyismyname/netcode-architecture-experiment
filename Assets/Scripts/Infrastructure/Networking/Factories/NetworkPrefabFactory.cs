@@ -7,8 +7,9 @@ namespace Infrastructure.Factories
 {
     public abstract class NetworkPrefabFactory : INetworkPrefabInstanceHandler
     {
+        protected readonly IObjectResolver _container;
+
         public GameObject Prefab { get; protected set; }
-        public readonly IObjectResolver _container;
 
         public NetworkPrefabFactory(IObjectResolver container)
         {
@@ -30,8 +31,6 @@ namespace Infrastructure.Factories
             return networkObject;
         }
 
-        public void Destroy(NetworkObject networkObject)
-        {
-        }
+        public virtual void Destroy(NetworkObject networkObject) { }
     }
 }

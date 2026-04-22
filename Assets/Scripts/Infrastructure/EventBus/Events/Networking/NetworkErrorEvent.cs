@@ -4,6 +4,9 @@ namespace Infrastructure.Networking
     {
         public Utils.Result Result { get; }
 
-        public NetworkErrorEvent(Utils.Result result) { Result = result; }
+        public NetworkErrorEvent(Utils.Result result) 
+        { 
+            Result = result; 
+        }
     }
 }

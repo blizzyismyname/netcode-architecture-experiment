@@ -9,6 +9,8 @@ namespace Infrastructure.Networking
 {
     public class GameNetworkManager : IInitializable
     {
+        private readonly FacepunchTransport _transport;
+
         public event Action OnHostShutdown;
         public event Action OnHostReady;
 
@@ -24,7 +26,6 @@ namespace Infrastructure.Networking
         public event Action<string> OnClientDisconnected;
 
         private GameLobbyManager _gameLobbyManager;
-        private FacepunchTransport _transport;
 
         public GameNetworkManager(FacepunchTransport transport)
         {

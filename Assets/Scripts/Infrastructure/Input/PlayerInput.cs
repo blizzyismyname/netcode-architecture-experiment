@@ -6,7 +6,7 @@ namespace Infrastructure.Input
 {
     public class PlayerInput : IInitializable
     {
-        private InputActions _inputActions;
+        private readonly InputActions _inputActions;
 
         public Vector2 LookInput { get; private set; }
         public Vector2 MoveInput { get; private set; }

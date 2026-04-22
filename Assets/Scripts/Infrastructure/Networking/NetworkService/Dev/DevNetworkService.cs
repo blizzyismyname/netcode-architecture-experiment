@@ -7,8 +7,8 @@ namespace Infrastructure.Networking
 {
     public class DevNetworkService : IInitializable, INetworkService
     {
-        private DevGameNetworkManager _gameNetworkManager;
-        private NetworkEventBus _networkEventBus;
+        private readonly DevGameNetworkManager _gameNetworkManager;
+        private readonly NetworkEventBus _networkEventBus;
 
         public DevNetworkService(DevGameNetworkManager gameNetworkManager, NetworkEventBus networkEventBus)
         {

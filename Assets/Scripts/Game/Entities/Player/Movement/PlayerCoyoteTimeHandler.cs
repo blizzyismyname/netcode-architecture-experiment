@@ -25,7 +25,7 @@ namespace Game.Entities
 
             if (!_groundChecker.Intersected && _groundChecker.ChangedSinceLastTick) return;
 
-            _timer = _playerConfig.JumpBufferTime;
+            _timer = _playerConfig.CoyoteTime;
 
             CoyoteTime = true;
         }

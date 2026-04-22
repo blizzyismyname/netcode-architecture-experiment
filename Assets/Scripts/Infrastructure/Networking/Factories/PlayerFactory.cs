@@ -55,7 +55,7 @@ namespace Infrastructure.Factories
             var jumpBufferHandler = new PlayerJumpBufferHandler(playerConfig);
 
             var playerLocomotion = new PlayerLocomotion(linker.CharacterController, linker.PlayerTransform, linker.Config);
-            var stateMachine = PlayerFSMbuilder.BuildFSM(
+            var stateMachine = PlayerFSMbuilder.Build(
                 playerLocomotion, 
                 playerConfig,
                 groundChecker,

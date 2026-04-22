@@ -19,13 +19,13 @@ namespace Game.Entities
             _playerLocomotion.StopHorizontalMovement();
         }
 
+        public void Exit()
+        {
+        }
+
         public void Tick(InputSnapshot inputSnapshot)
         {
             _playerLocomotion.ApplyGroundedGravity();
-        }
-
-        public void Exit()
-        {
         }
     }
 }

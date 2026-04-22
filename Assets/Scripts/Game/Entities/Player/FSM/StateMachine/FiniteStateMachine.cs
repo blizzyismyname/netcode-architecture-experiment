@@ -1,7 +1,6 @@
 using Infrastructure.Input;
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace StateMachine
 {
