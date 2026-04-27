@@ -6,6 +6,7 @@ using Infrastructure.Input;
 using VContainer.Unity;
 using Unity.Netcode;
 using UnityEngine;
+using Unity.Netcode.Transports.UTP;
 
 namespace Infrastructure.Di
 {
@@ -39,9 +40,10 @@ namespace Infrastructure.Di
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
         private void RegisterNetworkLayer(ContainerBuilder builder)
         {
-            if (!InstantiateNetworkManager())
+            if (!InstantiateNetworkManager(out var transport))
                 return;
 
+            builder.RegisterInstance(transport).AsSelf();
             builder.Register<NetworkEventBus>(Lifetime.Singleton).AsSelf();
 
             builder.RegisterEntryPoint<DevGameNetworkManager>(Lifetime.Singleton).AsSelf();
@@ -64,9 +66,10 @@ namespace Infrastructure.Di
 #endif
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
-        private bool InstantiateNetworkManager()
+        private bool InstantiateNetworkManager(out UnityTransport unityTransport)
         {
             var prefab = Resources.Load<GameObject>("Prefabs/Networking/DevNetworkManagerPrefab");
+            unityTransport = null;
 
             if (prefab != null)
             {
@@ -79,6 +82,13 @@ namespace Infrastructure.Di
                     Debug.Log($"NetworkManager prefab does not contain NetworkManager component");
                     return false;
                 }
+                if (!instance.TryGetComponent<UnityTransport>(out var transport))
+                {
+                    Debug.Log($"NetworkManager prefab does not contain UnityTransport component");
+                    return false;
+                }
+
+                unityTransport = transport;
 
                 Debug.Log($"NetworkManager initialized: {NetworkManager.Singleton != null}");
 

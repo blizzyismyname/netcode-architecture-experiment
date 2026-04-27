@@ -7,7 +7,7 @@ namespace StateMachine
         Player_Sprint,
         Player_Walk,
         Player_Crouch,
-        Player_Fall,
+        Player_Airborne,
         Player_Idle,
         Player_Jump
     }

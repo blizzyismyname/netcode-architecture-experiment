@@ -29,5 +29,16 @@ namespace Game.Entities
 
             CoyoteTime = true;
         }
+
+        public bool GetAndReset()
+        {
+            if (CoyoteTime)
+            {
+                CoyoteTime = false;
+                return true;
+            }
+
+            return false;
+        }
     }
 }

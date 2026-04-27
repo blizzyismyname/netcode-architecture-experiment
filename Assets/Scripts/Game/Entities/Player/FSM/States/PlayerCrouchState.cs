@@ -28,7 +28,6 @@ namespace Game.Entities
 
         public void Tick(InputSnapshot inputSnapshot)
         {
-            _locomotion.ApplyGroundedGravity();
             _locomotion.Move(inputSnapshot.InputVector, _config.CrouchMovementSpeed);
         }
     }

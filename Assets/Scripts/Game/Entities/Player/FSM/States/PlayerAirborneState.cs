@@ -3,13 +3,13 @@ using StateMachine;
 
 namespace Game.Entities
 {
-    public class PlayerFallState : IState
+    public class PlayerAirborneState : IState
     {
         private readonly PlayerLocomotion _locomotion;
 
         public bool IsSatisfied => true;
 
-        public PlayerFallState(PlayerLocomotion playerLocomotion)
+        public PlayerAirborneState(PlayerLocomotion playerLocomotion)
         {
             _locomotion = playerLocomotion;
         }

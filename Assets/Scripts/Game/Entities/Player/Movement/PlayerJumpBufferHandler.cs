@@ -10,6 +10,8 @@ namespace Game.Entities
         public bool JumpBuffer { get; private set; }
 
         private float _timer;
+        private bool _lastJumpSnapshot;
+        private bool _jumpSnapshot;
 
         public PlayerJumpBufferHandler(PlayerConfig playerConfig)
         {
@@ -22,10 +24,24 @@ namespace Game.Entities
 
             if (_timer < 0) JumpBuffer = false;
 
-            if (!inputSnapshot.Jump) return;
+            _lastJumpSnapshot = _jumpSnapshot;
+            _jumpSnapshot = inputSnapshot.Jump;
+
+            if (_jumpSnapshot == _lastJumpSnapshot || !_jumpSnapshot) return;
 
             _timer = _playerConfig.JumpBufferTime;
             JumpBuffer = true;
+        }
+
+        public bool GetAndReset()
+        {
+            if (JumpBuffer)
+            {
+                JumpBuffer = false;
+                return true;
+            }
+
+            return false;
         }
     }
 }

@@ -34,7 +34,6 @@ namespace Game.Entities
         private FiniteStateMachine _stateMachine;
 
         /// Events ///
-
         public event Action<PlayerState> OnStateUpdate;
         public event Action<PlayerState> OnReconcile;
 

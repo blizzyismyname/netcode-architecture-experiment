@@ -91,7 +91,7 @@ namespace Infrastructure.Networking
             _gameNetworkManager.OnMemberConnected += OnMemberConnected;
             _gameNetworkManager.OnMemberDisconnected += OnMemberDisonnected;
 
-            _gameNetworkManager.OnHostShutdown += OnHostShutdownHandler;
+            _gameNetworkManager.OnRemoteHostShutdown += OnRemoteHostShutdownHandler;
         }
 
         private void OnClientDisconnectedHandler(string reason)
@@ -111,9 +111,10 @@ namespace Infrastructure.Networking
             _networkEventBus.Publish(new MemberDisconnectedEvent(0, id));
         }
 
-        private void OnHostShutdownHandler()
+        private void OnRemoteHostShutdownHandler()
         {
             ShutdownClient();
+            _networkEventBus.Publish(new RemoteHostShutdownEvent());
         }
 
         #endregion

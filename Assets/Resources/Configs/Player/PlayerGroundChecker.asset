@@ -15,7 +15,7 @@ MonoBehaviour:
   <Mask>k__BackingField:
     serializedVersion: 2
     m_Bits: 1
-  <Origin>k__BackingField: {x: 0, y: 0.2, z: 0}
+  <Origin>k__BackingField: {x: 0, y: 1, z: 0}
   <Direction>k__BackingField: {x: 0, y: -1, z: 0}
-  <Radius>k__BackingField: 0.22
-  <MaxDistance>k__BackingField: 0.09
+  <Radius>k__BackingField: 0.31
+  <MaxDistance>k__BackingField: 0.9

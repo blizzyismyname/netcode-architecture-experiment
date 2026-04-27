@@ -41,11 +41,6 @@ namespace Game.Entities
             Velocity = new Vector3(Velocity.x, Velocity.y + _config.Gravity * Constants.SIMULATION_DELTA_TIME, Velocity.z);
         }
 
-        public void ApplyGroundedGravity()
-        {
-            Velocity = new Vector3(Velocity.x, _config.GroundedGravity, Velocity.z);
-        }
-
         public void ApplyMovement()
         {
             _cc.Move(Velocity * Constants.SIMULATION_DELTA_TIME);

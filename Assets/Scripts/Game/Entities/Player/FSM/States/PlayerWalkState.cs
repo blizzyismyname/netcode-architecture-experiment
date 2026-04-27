@@ -27,7 +27,6 @@ namespace Game.Entities
 
         public void Tick(InputSnapshot inputSnapshot)
         {
-            _locomotion.ApplyGroundedGravity();
             _locomotion.Move(new Vector2(inputSnapshot.MoveX, inputSnapshot.MoveY), _playerConfig.WalkMovementSpeed);
         }
     }

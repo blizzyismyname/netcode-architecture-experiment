@@ -5,11 +5,11 @@ using Unity.Netcode;
 using VContainer;
 using UnityEngine;
 
-public class PlayerTest : NetworkBehaviour
+public class PlayerHandler : NetworkBehaviour
 {
-    [Inject] private INetworkService _networkService;
     [Inject] private NetworkEventBus _networkEventBus;
     [SerializeField] private GameObject _playerPrefab;
+    [SerializeField] private Transform _spawnPoint;
 
     private void Awake()
     {
@@ -33,6 +33,6 @@ public class PlayerTest : NetworkBehaviour
     private void HandleMemberJoin(MemberConnectedEvent ctx)
     {
         Debug.Log("Spawning player");
-        NetworkObject.InstantiateAndSpawn(_playerPrefab, NetworkManager.Singleton, ctx.NetcodeId);
+        NetworkObject.InstantiateAndSpawn(_playerPrefab, NetworkManager.Singleton, ctx.NetcodeId, false, true, false, _spawnPoint.position);
     }
 }

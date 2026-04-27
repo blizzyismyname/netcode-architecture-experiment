@@ -7,7 +7,7 @@ namespace Infrastructure.Networking
 {
     public class DevGameNetworkManager : IInitializable
     {
-        public event Action OnHostShutdown;
+        public event Action OnRemoteHostShutdown;
         public event Action OnHostReady;
 
         public event Action OnApprovalRequested;
@@ -222,7 +222,7 @@ namespace Infrastructure.Networking
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log("Recieved remote host shutdown message");
 #endif
-            OnHostShutdown?.Invoke();
+            OnRemoteHostShutdown?.Invoke();
         }
 
 #endregion
