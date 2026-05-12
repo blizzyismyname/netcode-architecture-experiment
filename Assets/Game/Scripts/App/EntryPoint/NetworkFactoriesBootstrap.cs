@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 using VContainer;
+using Game.Factories;
 
-namespace Infrastructure.Factories
+namespace Application.EntryPoint
 {
     public class NetworkFactoriesBootstrap
     {

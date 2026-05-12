@@ -25,7 +25,7 @@ namespace Game.Entities
         {
         }
 
-        public void Tick(InputSnapshot inputSnapshot)
+        public void Tick(PlayerInputSnapshot inputSnapshot)
         {
             _locomotion.AddForce(inputSnapshot.InputVector, _playerConfig.WalkMovementSpeed, _playerConfig.InterpolationStep);
         }

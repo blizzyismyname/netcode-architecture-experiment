@@ -3,7 +3,7 @@ using UnityEngine;
 using VContainer;
 using VContainer.Unity;
 
-namespace Infrastructure.Factories
+namespace Game.Factories
 {
     public abstract class NetworkPrefabFactory : INetworkPrefabInstanceHandler
     {

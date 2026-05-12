@@ -34,7 +34,7 @@ namespace Game.Entities
             _playerColliderAdjuster.ResetCollider();
         }
 
-        public void Tick(InputSnapshot inputSnapshot)
+        public void Tick(PlayerInputSnapshot inputSnapshot)
         {
             _locomotion.AddForce(inputSnapshot.InputVector, _playerConfig.CrouchMovementSpeed, _playerConfig.InterpolationStep);
         }

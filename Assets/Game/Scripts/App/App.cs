@@ -1,6 +1,6 @@
 using VContainer;
 
-namespace Infrastructure.App
+namespace Application
 {
     public class App
     {
@@ -14,7 +14,7 @@ namespace Infrastructure.App
         }
 
         public void Initialize()
-        {
+        {   
             if (Instance != null)
                 return;
 

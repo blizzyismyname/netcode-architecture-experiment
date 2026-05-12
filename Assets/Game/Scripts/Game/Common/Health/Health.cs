@@ -2,7 +2,7 @@ using System;
 using Unity.Netcode;
 using UnityEngine;
 
-namespace Game.Entities
+namespace Game.Common
 {
     public class Health : NetworkBehaviour
     {

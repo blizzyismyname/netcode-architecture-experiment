@@ -8,7 +8,7 @@ namespace StateMachine
     {
         private List<Transition> _transitions = new List<Transition>();
 
-        public void Register(States to, HashSet<States> from, Func<InputSnapshot, bool> condition, int priority)
+        public void Register(States to, HashSet<States> from, Func<PlayerInputSnapshot, bool> condition, int priority)
         {
             _transitions.Add(new Transition(
                 to,

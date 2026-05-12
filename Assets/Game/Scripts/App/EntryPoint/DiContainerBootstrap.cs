@@ -7,8 +7,9 @@ using VContainer.Unity;
 using Unity.Netcode;
 using UnityEngine;
 using Unity.Netcode.Transports.UTP;
+using Infrastructure.Ui;
 
-namespace Infrastructure.Di
+namespace Application.EntryPoint
 {
     public class DiContainerBootstrap
     {
@@ -18,6 +19,7 @@ namespace Infrastructure.Di
 
             RegisterSettingsService(builder);
             RegisterInput(builder);
+            RegisterUi(builder);
             RegisterNetworkLayer(builder);
 
             var container = builder.Build();
@@ -35,6 +37,14 @@ namespace Infrastructure.Di
             builder.Register<InputActions>(Lifetime.Singleton).AsSelf();
 
             builder.RegisterEntryPoint<PlayerInput>(Lifetime.Singleton).AsSelf();
+            builder.RegisterEntryPoint<UiInput>(Lifetime.Singleton).AsSelf();
+        }
+
+        private void RegisterUi(ContainerBuilder builder)
+        {
+            builder.Register<UiEventBus>(Lifetime.Singleton).AsSelf();
+
+            builder.Register<UiController>(Lifetime.Singleton).AsSelf();
         }
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR

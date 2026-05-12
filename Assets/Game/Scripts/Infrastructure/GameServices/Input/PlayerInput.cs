@@ -21,13 +21,12 @@ namespace Infrastructure.Input
 
         public void Initialize()
         {
+            RegisterHandlers();
             Enable();
         }
 
-        public void Enable()
+        private void RegisterHandlers()
         {
-            _inputActions.Enable();
-
             _inputActions.Player.Look.performed += HandleLookInputPerformed;
             _inputActions.Player.Look.canceled += HandleLookInputCanceled;
 
@@ -42,6 +41,11 @@ namespace Infrastructure.Input
 
             _inputActions.Player.Crouch.started += HandleCrouchInputStarted;
             _inputActions.Player.Crouch.canceled += HandleCrouchInputCanceled;
+        }
+
+        public void Enable()
+        {
+            _inputActions.Player.Enable();
         }
 
         private void HandleLookInputPerformed(InputAction.CallbackContext ctx)
@@ -89,23 +93,14 @@ namespace Infrastructure.Input
             Crouch = false;
         }
 
-
-
         public void Disable()
         {
-            _inputActions.Player.Look.performed -= HandleLookInputPerformed;
-            _inputActions.Player.Look.canceled -= HandleLookInputCanceled;
-
-            _inputActions.Player.Move.performed -= HandleMoveInputPerformed;
-            _inputActions.Player.Move.canceled -= HandleMoveInputCanceled;
-
-            _inputActions.Player.Jump.started -= HandleJumpInputStarted;
-            _inputActions.Player.Jump.canceled -= HandleJumpInputCanceled;
+            _inputActions.Player.Disable();
         }
 
-        public InputSnapshot GetInputSnapshot()
+        public PlayerInputSnapshot GetInputSnapshot()
         {
-            return new InputSnapshot()
+            return new PlayerInputSnapshot()
             {
                 MoveX = MoveInput.x,
                 MoveY = MoveInput.y,

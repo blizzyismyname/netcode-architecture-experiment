@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Infrastructure.Input
 {
-    public struct InputSnapshot : INetworkSerializable
+    public struct PlayerInputSnapshot : INetworkSerializable
     {
         public uint Tick;
         public float MoveX;

@@ -27,7 +27,7 @@ namespace StateMachine
             State = state;
         }
 
-        public void Tick(InputSnapshot inputSnapshot)
+        public void Tick(PlayerInputSnapshot inputSnapshot)
         {
             _currentStateRealization.Tick(inputSnapshot);
 
@@ -37,7 +37,7 @@ namespace StateMachine
                 TransitionTo(state.Item1, state.Item2);
         }
 
-        private (IState, States) SelectNextState(InputSnapshot inputSnapshot)
+        private (IState, States) SelectNextState(PlayerInputSnapshot inputSnapshot)
         {
             if (!_currentStateRealization.IsSatisfied)
                 return (_currentStateRealization, State);

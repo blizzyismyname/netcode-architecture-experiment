@@ -1,4 +1,4 @@
-namespace Infrastructure.Networking
+namespace Infrastructure.Events
 {
     public readonly struct ShutdownEvent { }
 }

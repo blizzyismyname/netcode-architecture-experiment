@@ -18,7 +18,7 @@ namespace Game.Entities
             _playerConfig = playerConfig;
         }
 
-        public void Tick(InputSnapshot inputSnapshot)
+        public void Tick(PlayerInputSnapshot inputSnapshot)
         {
             _timer -= Constants.SIMULATION_DELTA_TIME;
 

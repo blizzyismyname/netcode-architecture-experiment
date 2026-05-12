@@ -8,10 +8,10 @@ namespace StateMachine
     {
         public readonly States To;
         public readonly HashSet<States> From;
-        public readonly Func<InputSnapshot, bool> EnterCondition;
+        public readonly Func<PlayerInputSnapshot, bool> EnterCondition;
         public readonly int Priority;
 
-        public Transition(States to, HashSet<States> from, Func<InputSnapshot, bool> enterCondition, int priority)
+        public Transition(States to, HashSet<States> from, Func<PlayerInputSnapshot, bool> enterCondition, int priority)
         {
             To = to;
             From = from;
@@ -19,7 +19,7 @@ namespace StateMachine
             Priority = priority;
         }
 
-        public bool IsSatisfied(InputSnapshot inputSnapshot)
+        public bool IsSatisfied(PlayerInputSnapshot inputSnapshot)
         {
             return EnterCondition(inputSnapshot);
         }

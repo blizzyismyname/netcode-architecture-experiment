@@ -40,7 +40,7 @@ namespace Game.Entities
         /// Variables ///
         private uint _tick = 0;
         private float _timeAccumulator = 0f;
-        private InputSnapshot[] _snapshotBuffer = new InputSnapshot[BUFFER_SIZE];
+        private PlayerInputSnapshot[] _snapshotBuffer = new PlayerInputSnapshot[BUFFER_SIZE];
 
         private float _yaw;
         private float _pitch;
@@ -74,7 +74,6 @@ namespace Game.Entities
         public void Initialize()
         {
             if (!IsOwner && !IsServer) HandleObserverInitialize();
-            _stateMachine.OnStateChange += (States state) => Debug.Log(state);
         }
 
         public override void OnNetworkSpawn()
@@ -110,7 +109,7 @@ namespace Game.Entities
             }
         }
 
-        private void Simulate(InputSnapshot inputSnapshot)
+        private void Simulate(PlayerInputSnapshot inputSnapshot)
         {
             _ceilingChecker.Tick();
             _groundChecker.Tick();
@@ -181,7 +180,7 @@ namespace Game.Entities
                 uint tickToResimulate = state.Tick + 1 + (uint)i;
                 uint bufferIndex = tickToResimulate % BUFFER_SIZE;
 
-                InputSnapshot oldInput = _snapshotBuffer[bufferIndex];
+                PlayerInputSnapshot oldInput = _snapshotBuffer[bufferIndex];
 
                 Simulate(oldInput);
             }
@@ -224,7 +223,7 @@ namespace Game.Entities
         }
 
         [Rpc(SendTo.Server)]
-        private void SendDataToServerRpc(InputSnapshot snapshot, float clientYaw, float clientPitch, Vector3 clientPosition)
+        private void SendDataToServerRpc(PlayerInputSnapshot snapshot, float clientYaw, float clientPitch, Vector3 clientPosition)
         {
             _headTransform.localRotation = Quaternion.Euler(clientPitch, 0f, 0f);
             transform.rotation = Quaternion.Euler(0f, clientYaw, 0f);

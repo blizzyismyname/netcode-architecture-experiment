@@ -16,7 +16,8 @@ MonoBehaviour:
   <WalkMovementSpeed>k__BackingField: 2
   <CrouchMovementSpeed>k__BackingField: 1
   <SprintMovementSpeed>k__BackingField: 3
-  <AirborneMovementSpeed>k__BackingField: 0.5
+  <AirborneMaxSpeed>k__BackingField: 2.5
+  <InterpolationStep>k__BackingField: 0.5
   <JumpForce>k__BackingField: 3.5
   <JumpBufferTime>k__BackingField: 0.3
   <CoyoteTime>k__BackingField: 0.2

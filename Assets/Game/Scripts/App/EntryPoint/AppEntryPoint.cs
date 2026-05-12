@@ -1,11 +1,9 @@
-using Infrastructure.Di;
-using Infrastructure.Factories;
 using UnityEngine;
 using VContainer;
 
-namespace Infrastructure.App
+namespace Application.EntryPoint
 {
-    public class AppEntrypoint
+    public class AppEntryPoint
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         public static void Initialize()
@@ -15,7 +13,7 @@ namespace Infrastructure.App
             SetupAppCore(diContainer);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            Application.targetFrameRate = 60;
+            UnityEngine.Application.targetFrameRate = 60;
 #endif
         }
 

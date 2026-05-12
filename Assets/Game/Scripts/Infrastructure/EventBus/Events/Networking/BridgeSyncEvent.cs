@@ -1,4 +1,6 @@
-namespace Infrastructure.Networking
+using Infrastructure.Networking;
+
+namespace Infrastructure.Events
 {
     public readonly struct BridgeSyncEvent
     {

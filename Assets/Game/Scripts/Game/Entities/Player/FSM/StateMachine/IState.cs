@@ -9,7 +9,7 @@ namespace StateMachine
         /// </summary>
         bool IsSatisfied { get; }
         void Enter();
-        void Tick(InputSnapshot inputSnapshot);
+        void Tick(PlayerInputSnapshot inputSnapshot);
         void Exit();
     }
 }
