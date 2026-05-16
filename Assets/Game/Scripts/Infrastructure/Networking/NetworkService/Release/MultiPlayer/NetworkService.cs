@@ -217,5 +217,10 @@ namespace Infrastructure.Networking
 
         public ulong GetSteamId(ulong netcodeId) => _networkBridge.GetSteamId(netcodeId);
         public ulong GetNetcodeId(ulong steamId) => _networkBridge.GetNetcodeId(steamId);
+
+        public void Dispose()
+        {
+            Shutdown();
+        }
     }
 }

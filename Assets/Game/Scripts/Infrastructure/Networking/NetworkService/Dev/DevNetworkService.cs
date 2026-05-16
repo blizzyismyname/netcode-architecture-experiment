@@ -134,5 +134,10 @@ namespace Infrastructure.Networking
 #endif
             return default(ulong);
         }
+
+        public void Dispose()
+        {
+            Shutdown();
+        }
     }
 }
