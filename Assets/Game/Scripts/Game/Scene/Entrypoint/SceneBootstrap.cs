@@ -1,0 +1,37 @@
+using Application;
+using UnityEngine;
+using VContainer;
+
+namespace Game.Scene
+{
+    public abstract class SceneBootstrap : MonoBehaviour
+    {
+        [Inject] protected IObjectResolver _container;
+
+        [SerializeField] private Transform _systemsParent;
+
+        protected virtual void Awake()
+        {
+            App.Instance.ProjectContainer.Inject(this);
+
+            var sceneContainer = SetupSceneContainer(_container);
+            SetupSceneContext(sceneContainer);
+        }
+
+        protected virtual IScopedObjectResolver SetupSceneContainer(IObjectResolver projectContainer)
+        {
+            IScopedObjectResolver sceneContainer = projectContainer.CreateScope();
+
+            return sceneContainer;
+        }
+
+        protected void SetupSceneContext(IScopedObjectResolver sceneContainer)
+        {
+            var sceneContext = Instantiate(new GameObject(), _systemsParent);
+
+            var component = sceneContext.AddComponent<SceneContext>();
+
+            component.Contruct(sceneContainer);
+        }
+    }
+}
