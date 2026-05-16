@@ -4,9 +4,9 @@ namespace Infrastructure.Events
 {
     public readonly struct RequestHideUiEvent
     {
-        public readonly UiWindow UiWindow;
+        public readonly IUiWindow UiWindow;
 
-        public RequestHideUiEvent(UiWindow uiWindow)
+        public RequestHideUiEvent(IUiWindow uiWindow)
         {
             UiWindow = uiWindow;
         }

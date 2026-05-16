@@ -1,13 +1,11 @@
 using Netcode.Transports.Facepunch;
-using Steamworks;
 using System;
 using Unity.Netcode;
 using UnityEngine;
-using VContainer.Unity;
 
 namespace Infrastructure.Networking
 {
-    public class GameNetworkManager : IInitializable
+    public class GameNetworkManager
     {
         private readonly FacepunchTransport _transport;
 

@@ -1,11 +1,10 @@
 using System;
 using Unity.Netcode;
 using UnityEngine;
-using VContainer.Unity;
 
 namespace Infrastructure.Networking
 {
-    public class DevGameNetworkManager : IInitializable
+    public class DevGameNetworkManager
     {
         public event Action OnRemoteHostShutdown;
         public event Action OnHostReady;

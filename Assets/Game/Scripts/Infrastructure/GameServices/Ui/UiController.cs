@@ -10,7 +10,7 @@ namespace Infrastructure.Ui
     {
         private readonly UiEventBus _eventBus;
 
-        private Dictionary<string, UiWindow> _openedWindows = new Dictionary<string, UiWindow>(16);
+        private Dictionary<string, IUiWindow> _openedWindows = new Dictionary<string, IUiWindow>(16);
 
         public UiController(UiEventBus uiEventBus)
         {
@@ -39,7 +39,7 @@ namespace Infrastructure.Ui
             HideUi(hideUiEvent.UiWindow);
         }
 
-        private void ShowUi(UiWindow uiWindow)
+        private void ShowUi(IUiWindow uiWindow)
         {
             if (_openedWindows.ContainsKey(uiWindow.Id))
                 return;
@@ -50,7 +50,7 @@ namespace Infrastructure.Ui
             UpdateCursor();
         }
 
-        private void ToggleUi(UiWindow uiWindow)
+        private void ToggleUi(IUiWindow uiWindow)
         {
             uiWindow.Toggle();
 
@@ -62,7 +62,7 @@ namespace Infrastructure.Ui
             UpdateCursor();
         }
 
-        private void HideUi(UiWindow uiWindow)
+        private void HideUi(IUiWindow uiWindow)
         {
             uiWindow.Hide();
             _openedWindows.Remove(uiWindow.Id);

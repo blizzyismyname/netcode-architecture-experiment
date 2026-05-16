@@ -44,6 +44,7 @@ namespace Infrastructure.Networking
             var networkBus = _container.Resolve<NetworkEventBus>();
 
             var gameNetworkService = new DevGameNetworkManager();
+            gameNetworkService.Initialize();
 
             return new DevNetworkService(gameNetworkService, networkBus);
         }
@@ -58,6 +59,7 @@ namespace Infrastructure.Networking
 
             var gameNetworkService = new GameNetworkManager(facepunchTransport);
             var steamNetworkService = new SteamNetworkManager();
+            gameNetworkService.Initialize();
 
             return new NetworkService(steamNetworkService, gameNetworkService, networkBridge, networkBus);
         }
