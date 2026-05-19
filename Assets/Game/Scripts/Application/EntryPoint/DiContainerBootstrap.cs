@@ -1,18 +1,15 @@
-using VContainer;
 using Infrastructure.Events;
+using Infrastructure.Input;
 using Infrastructure.Networking;
 using Infrastructure.Settings;
-using Infrastructure.Input;
-using VContainer.Unity;
-using Unity.Netcode;
-using UnityEngine;
-using Unity.Netcode.Transports.UTP;
 using Infrastructure.Ui;
-using Unity.Netcode.Transports.SinglePlayer;
-
-#if !DEVELOPMENT_BUILD && !UNITY_EDITOR
 using Netcode.Transports.Facepunch;
-#endif
+using Unity.Netcode;
+using Unity.Netcode.Transports.SinglePlayer;
+using Unity.Netcode.Transports.UTP;
+using UnityEngine;
+using VContainer;
+using VContainer.Unity;
 
 namespace Application.EntryPoint
 {
@@ -43,13 +40,15 @@ namespace Application.EntryPoint
 
             builder.RegisterEntryPoint<PlayerInput>(Lifetime.Singleton).AsSelf();
             builder.RegisterEntryPoint<UiInput>(Lifetime.Singleton).AsSelf();
+
+            builder.RegisterEntryPoint<InputController>(Lifetime.Singleton).AsSelf();
         }
 
         private void RegisterUi(IContainerBuilder builder)
         {
             builder.Register<UiEventBus>(Lifetime.Singleton).AsSelf();
 
-            builder.Register<UiController>(Lifetime.Singleton).AsSelf();
+            builder.RegisterEntryPoint<UiController>(Lifetime.Singleton).AsSelf();
         }
 
         private void RegisterNetworkLayer(IContainerBuilder builder)
@@ -101,27 +100,32 @@ namespace Application.EntryPoint
 
                 if (!instance.TryGetComponent<NetworkManager>(out var _))
                 {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                     Debug.Log($"NetworkManager prefab does not contain NetworkManager component");
+#endif
                     return false;
                 }
                 if (!instance.TryGetComponent<SinglePlayerTransport>(out var singlePlayerTransportComponent))
                 {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                     Debug.Log($"NetworkManager prefab does not contain SinglePlayerTransport component");
+#endif
                     return false;
                 }
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 if (!instance.TryGetComponent<UnityTransport>(out var unityTransportComponent))
                 {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                     Debug.Log($"NetworkManager prefab does not contain UnityTransport component");
+#endif
                     return false;
                 }
-#else
                 if (!instance.TryGetComponent<FacepunchTransport>(out var facepunchTransportComponent))
                 {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                     Debug.Log($"NetworkManager prefab does not contain FacepunchTransport component");
+#endif
                     return false;
                 }
-#endif
 
                 singlePlayerTransport = singlePlayerTransportComponent;
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
@@ -143,6 +147,8 @@ namespace Application.EntryPoint
 
         private void ResolveNonLazy(IObjectResolver container)
         {
+            container.Resolve<InputController>();
+            container.Resolve<UiController>();
         }
     }
 }
