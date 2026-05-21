@@ -71,7 +71,7 @@ namespace Application.EntryPoint
 
             builder.Register<NetworkEventBus>(Lifetime.Singleton).AsSelf();
             builder.Register<NetworkServiceFactory>(Lifetime.Singleton).AsSelf();
-            builder.Register<NetworkServiceProvider>(Lifetime.Singleton).AsSelf();
+            builder.RegisterEntryPoint<NetworkServiceProvider>(Lifetime.Singleton).AsSelf();
         }
 
         private bool InstantiateNetworkManager(

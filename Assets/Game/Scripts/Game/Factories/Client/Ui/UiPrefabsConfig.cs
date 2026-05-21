@@ -1,6 +1,11 @@
+using Game.Ui;
 using UnityEngine;
 
-public class UiPrefabsConfig : ScriptableObject
+namespace Game.Factories
 {
-    [field: SerializeField] public GameObject MainMenuPrefab { get; private set; }
+    [CreateAssetMenu(menuName = "Configs/Factories/Ui Prefabs Config", fileName = "UiPrefabsConfig")]
+    public class UiPrefabsConfig : ScriptableObject
+    {
+        [field: SerializeField] public GameObject MainMenuPrefab { get; private set; }
+    }
 }

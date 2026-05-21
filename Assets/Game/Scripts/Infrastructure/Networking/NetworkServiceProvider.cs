@@ -1,6 +1,8 @@
+using Infrastructure.Events;
 using Unity.Netcode;
 using Unity.Netcode.Transports.SinglePlayer;
 using Unity.Netcode.Transports.UTP;
+using VContainer.Unity;
 
 #if !DEVELOPMENT_BUILD && !UNITY_EDITOR
 using Netcode.Transports.Facepunch;
@@ -8,8 +10,9 @@ using Netcode.Transports.Facepunch;
 
 namespace Infrastructure.Networking
 {
-    public class NetworkServiceProvider
+    public class NetworkServiceProvider : IInitializable
     {
+        private readonly NetworkEventBus _eventBus;
         private readonly SinglePlayerTransport _singlePlayerTransport;
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
         private readonly UnityTransport _unityTransport;
@@ -18,10 +21,10 @@ namespace Infrastructure.Networking
 #endif
         private readonly NetworkServiceFactory _networkServiceFactory;
 
-        public INetworkService NetworkService { get; private set; }
-        public NetworkingMode NetworkingMode { get; private set; }
+        private INetworkService _networkService;
 
         public NetworkServiceProvider(
+            NetworkEventBus eventBus,
             NetworkServiceFactory networkServiceFactory,
             SinglePlayerTransport singlePlayerTransport,
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
@@ -31,6 +34,7 @@ namespace Infrastructure.Networking
 #endif
             )
         {
+            _eventBus = eventBus;
             _networkServiceFactory = networkServiceFactory;
             _singlePlayerTransport = singlePlayerTransport;
 
@@ -41,14 +45,31 @@ namespace Infrastructure.Networking
 #endif
         }
 
-        public void ChangeNetworkService(NetworkingMode networkingMode)
+        public void Initialize()
         {
-            NetworkService?.Dispose();
+            _eventBus.Subscribe<StartHostRequestEvent>(HandleStartHostRequestEvent);
+            _eventBus.Subscribe<StartClientRequestEvent>(HandleStartClientRequestEvent);
+        }
+
+        private void HandleStartHostRequestEvent(StartHostRequestEvent ctx)
+        {
+            ChangeNetworkService(ctx.NetworkingMode);
+            _networkService.StartHostAsync().Forget();
+        }
+
+        private void HandleStartClientRequestEvent(StartClientRequestEvent _)
+        {
+            ChangeNetworkService(NetworkingMode.Multiplayer);
+            _networkService.StartClientAsync().Forget();
+        }
+
+        private void ChangeNetworkService(NetworkingMode networkingMode)
+        {
+            _networkService?.Dispose();
 
             SwitchTransport(networkingMode);
-            NetworkingMode = networkingMode;
 
-            NetworkService = _networkServiceFactory.Create(networkingMode);
+            _networkService = _networkServiceFactory.Create(networkingMode);
         }
 
         private void SwitchTransport(NetworkingMode networkingMode)

@@ -2,7 +2,7 @@ using Application;
 using UnityEngine;
 using VContainer;
 
-namespace Game.Scene
+namespace Game.Systems
 {
     public abstract class SceneBootstrap : MonoBehaviour
     {
@@ -27,7 +27,9 @@ namespace Game.Scene
 
         protected void SetupSceneContext(IScopedObjectResolver sceneContainer)
         {
-            var sceneContext = Instantiate(new GameObject(), _systemsParent);
+            var sceneContext = new GameObject("SceneContext");
+
+            sceneContext.transform.parent = _systemsParent;
 
             var component = sceneContext.AddComponent<SceneContext>();
 

@@ -3,10 +3,11 @@ using Game.Factories;
 using UnityEngine;
 using VContainer;
 
-namespace Game.Scene
+namespace Game.Systems
 {
-    public abstract class MainMenuBootstrap : SceneBootstrap
+    public class MainMenuBootstrap : SceneBootstrap
     {
+        [SerializeField] private Transform _uiParent;
         [SerializeField] private UiPrefabsConfig _config;
 
         protected override void Awake()
@@ -14,6 +15,9 @@ namespace Game.Scene
             App.Instance.ProjectContainer.Inject(this);
 
             var sceneContainer = SetupSceneContainer(_container);
+
+            InstantiateUi(sceneContainer);
+
             SetupSceneContext(sceneContainer);
         }
 
@@ -21,17 +25,20 @@ namespace Game.Scene
         {
             IScopedObjectResolver sceneContainer = projectContainer.CreateScope(builder =>
             {
-                RegisterFactories(builder);
+                RegisterSystems(builder);
             });
 
             return sceneContainer;
         }
 
-        private void RegisterFactories(IContainerBuilder builder)
+        private void RegisterSystems(IContainerBuilder builder)
         {
-            builder.Register(
-                resolver => new MainMenuFactory(resolver, _config.MainMenuPrefab), 
-                Lifetime.Singleton);
+            builder.Register<NetworkFacade>(Lifetime.Singleton).AsSelf();
+        }
+
+        private void InstantiateUi(IScopedObjectResolver container)
+        {
+            new MainMenuFactory(container, _config.MainMenuPrefab).Create(_uiParent);
         }
     }
 }

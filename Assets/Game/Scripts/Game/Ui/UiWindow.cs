@@ -14,6 +14,8 @@ namespace Game.Ui
         [field: SerializeField] public bool Active { get; protected set; }
         [SerializeField] protected GameObject _uiRoot;
 
+        public virtual void Initialize() { }
+
         public virtual void Show()
         {
             _uiRoot.SetActive(true);
@@ -55,7 +57,7 @@ namespace Game.Ui
             _uiEventBus.Publish(new RequestHideUiEvent(this));
         }
 
-        public virtual void OnDisable()
+        protected virtual void OnDisable()
         {
             RequestHide();
         }
