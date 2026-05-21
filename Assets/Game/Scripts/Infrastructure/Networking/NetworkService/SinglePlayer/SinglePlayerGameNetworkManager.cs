@@ -6,6 +6,8 @@ namespace Infrastructure.Networking
 {
     public class SinglePlayerGameNetworkManager
     {
+        private readonly NetworkManager _networkManager;
+
         public event Action OnHostShutdown;
         public event Action OnHostReady;
 
@@ -15,9 +17,14 @@ namespace Infrastructure.Networking
         public event Action OnClientConnected;
         public event Action<string> OnClientDisconnected;
 
+        public SinglePlayerGameNetworkManager(NetworkManager networkManager)
+        {
+            _networkManager = networkManager;
+        }
+
         public Utils.Result StartHost()
         {
-            if (!NetworkManager.Singleton.StartHost())
+            if (!_networkManager.StartHost())
             {
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError("Could not start host");
@@ -44,7 +51,7 @@ namespace Infrastructure.Networking
         public void ShutdownHost()
         {
             UnregisterGlobalHandlers();
-            NetworkManager.Singleton.Shutdown();
+            _networkManager.Shutdown();
         }
 
         public void ShutdownClient()
@@ -54,21 +61,21 @@ namespace Infrastructure.Networking
 
         public void UnregisterNamedMessageHandler(string name)
         {
-            NetworkManager.Singleton.CustomMessagingManager.UnregisterNamedMessageHandler(name);
+            _networkManager.CustomMessagingManager.UnregisterNamedMessageHandler(name);
         }
 
         #region Handlers and registration
 
         private void RegisterGlobalHandlers()
         {
-            NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnectedHandler;
-            NetworkManager.Singleton.OnClientDisconnectCallback += OnClientDisconnectedHandler;
+            _networkManager.OnClientConnectedCallback += OnClientConnectedHandler;
+            _networkManager.OnClientDisconnectCallback += OnClientDisconnectedHandler;
         }
 
         private void UnregisterGlobalHandlers()
         {
-            NetworkManager.Singleton.OnClientConnectedCallback -= OnClientConnectedHandler;
-            NetworkManager.Singleton.OnClientDisconnectCallback -= OnClientDisconnectedHandler;
+            _networkManager.OnClientConnectedCallback -= OnClientConnectedHandler;
+            _networkManager.OnClientDisconnectCallback -= OnClientDisconnectedHandler;
         }
 
         private void OnClientConnectedHandler(ulong clientId)
@@ -81,7 +88,7 @@ namespace Infrastructure.Networking
 
         private void OnClientDisconnectedHandler(ulong clientId)
         {
-            string reason = NetworkManager.Singleton.DisconnectReason;
+            string reason = _networkManager.DisconnectReason;
             string reasonMessage = reason != string.Empty ? reason : "Unexpected error";
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             Debug.Log($"Client disconnected from game the lobby: {reasonMessage}");
@@ -99,7 +106,7 @@ namespace Infrastructure.Networking
         {
             return id == 0;
         }
-        public bool IsHost => NetworkManager.Singleton.IsHost;
-        public bool IsClient => NetworkManager.Singleton.IsClient;
+        public bool IsHost => _networkManager.IsHost;
+        public bool IsClient => _networkManager.IsClient;
     }
 }

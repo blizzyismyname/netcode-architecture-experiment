@@ -12,7 +12,7 @@ namespace Game.Systems
 
         protected virtual void Awake()
         {
-            App.Instance.ProjectContainer.Inject(this);
+            AppContext.Instance.ProjectContainer.Inject(this);
 
             var sceneContainer = SetupSceneContainer(_container);
             SetupSceneContext(sceneContainer);

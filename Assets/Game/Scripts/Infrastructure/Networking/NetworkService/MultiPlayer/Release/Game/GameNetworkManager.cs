@@ -7,6 +7,7 @@ namespace Infrastructure.Networking
 {
     public class GameNetworkManager
     {
+        private readonly NetworkManager _networkManager;
         private readonly FacepunchTransport _transport;
 
         public event Action OnHostShutdown;
@@ -25,22 +26,23 @@ namespace Infrastructure.Networking
 
         private GameLobbyManager _gameLobbyManager;
 
-        public GameNetworkManager(FacepunchTransport transport)
+        public GameNetworkManager(FacepunchTransport transport, NetworkManager networkManager)
         {
             _transport = transport;
+            _networkManager = networkManager;
         }
 
         public void Initialize()
         {
-            NetworkManager.Singleton.ConnectionApprovalCallback = ApprovalCheck;
+            _networkManager.ConnectionApprovalCallback = ApprovalCheck;
         }
 
         public Utils.Result StartHost(ulong localSteamId)
         {
-            NetworkManager.Singleton.NetworkConfig.ConnectionData = BitConverter.GetBytes(localSteamId);
+            _networkManager.NetworkConfig.ConnectionData = BitConverter.GetBytes(localSteamId);
             SetupGameLobby();
 
-            if (!NetworkManager.Singleton.StartHost())
+            if (!_networkManager.StartHost())
             {
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError("Could not start host");
@@ -57,10 +59,10 @@ namespace Infrastructure.Networking
 
         public Utils.Result StartClient(ulong localSteamId, ulong targetSteamId)
         {
-            NetworkManager.Singleton.NetworkConfig.ConnectionData = BitConverter.GetBytes(localSteamId);
+            _networkManager.NetworkConfig.ConnectionData = BitConverter.GetBytes(localSteamId);
             _transport.targetSteamId = targetSteamId;
 
-            if (!NetworkManager.Singleton.StartClient())
+            if (!_networkManager.StartClient())
             {
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError("Could not start client");
@@ -78,7 +80,7 @@ namespace Infrastructure.Networking
             if (_gameLobbyManager == null) return;
             if (!IsHost) return;
 
-            NetworkManager.Singleton.DisconnectClient(netcodeId, "You has been kicked from game");
+            _networkManager.DisconnectClient(netcodeId, "You has been kicked from game");
         }
 
         public void ShutdownHost()
@@ -87,7 +89,7 @@ namespace Infrastructure.Networking
             BroadcastMessage("HostShutdown", new FastBufferWriter(0, Unity.Collections.Allocator.Temp), NetworkDelivery.Reliable);
             _gameLobbyManager = null;
             UnregisterGlobalHandlers();
-            NetworkManager.Singleton.Shutdown();
+            _networkManager.Shutdown();
         }
 
         public void ShutdownClient()
@@ -95,22 +97,22 @@ namespace Infrastructure.Networking
             if (!IsClient) return;
             UnregisterClientHandlers();
             UnregisterGlobalHandlers();
-            NetworkManager.Singleton.Shutdown();
+            _networkManager.Shutdown();
         }
 
         public void BroadcastMessage(string message, FastBufferWriter data, NetworkDelivery networkDelivery)
         {
-            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll(message, data, networkDelivery);
+            _networkManager.CustomMessagingManager.SendNamedMessageToAll(message, data, networkDelivery);
         }
 
         public void RegisterNamedMessageHandler(string name, CustomMessagingManager.HandleNamedMessageDelegate callback)
         {
-            NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler(name, callback);
+            _networkManager.CustomMessagingManager.RegisterNamedMessageHandler(name, callback);
         }
 
         public void UnregisterNamedMessageHandler(string name)
         {
-            NetworkManager.Singleton.CustomMessagingManager.UnregisterNamedMessageHandler(name);
+            _networkManager.CustomMessagingManager.UnregisterNamedMessageHandler(name);
         }
 
         private void SetupGameLobby()
@@ -183,14 +185,14 @@ namespace Infrastructure.Networking
 
         private void RegisterGlobalHandlers()
         {
-            NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnectedHandler;
-            NetworkManager.Singleton.OnClientDisconnectCallback += OnClientDisconnectedHandler;
+            _networkManager.OnClientConnectedCallback += OnClientConnectedHandler;
+            _networkManager.OnClientDisconnectCallback += OnClientDisconnectedHandler;
         }
 
         private void UnregisterGlobalHandlers()
         {
-            NetworkManager.Singleton.OnClientConnectedCallback -= OnClientConnectedHandler;
-            NetworkManager.Singleton.OnClientDisconnectCallback -= OnClientDisconnectedHandler;
+            _networkManager.OnClientConnectedCallback -= OnClientConnectedHandler;
+            _networkManager.OnClientDisconnectCallback -= OnClientDisconnectedHandler;
         }
 
         private void OnClientConnectedHandler(ulong clientId)
@@ -216,7 +218,7 @@ namespace Infrastructure.Networking
         {
             if (NetcodeId == clientId)
             {
-                string reason = NetworkManager.Singleton.DisconnectReason;
+                string reason = _networkManager.DisconnectReason;
                 string reasonMessage = reason != string.Empty ? reason : "Unexpected error";
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.Log($"Client disconnected from game the lobby: {reasonMessage}");
@@ -254,12 +256,12 @@ namespace Infrastructure.Networking
 
 #endregion
 
-        public ulong NetcodeId => NetworkManager.Singleton.LocalClientId;
+        public ulong NetcodeId => _networkManager.LocalClientId;
         public bool IsSessionOwner(ulong id)
         {
             return id == 0;
         }
-        public bool IsHost => NetworkManager.Singleton.IsHost;
-        public bool IsClient => NetworkManager.Singleton.IsClient;
+        public bool IsHost => _networkManager.IsHost;
+        public bool IsClient => _networkManager.IsClient;
     }
 }

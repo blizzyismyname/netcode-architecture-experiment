@@ -10,7 +10,7 @@ namespace Application.EntryPoint
     {
         private List<NetworkPrefabFactory> _factories = new List<NetworkPrefabFactory>();
 
-        public void Initialize(IObjectResolver container)
+        public void Initialize(IObjectResolver container, NetworkManager networkManager)
         {
             var config = Resources.Load<NetworkPrefabsConfig>("Configs/Infrastructure/NetworkPrefabsConfig");
 
@@ -23,7 +23,7 @@ namespace Application.EntryPoint
             }
 
             SetupFactories(container, config);
-            RegisterFactories();
+            RegisterFactories(networkManager);
         }
 
         private void SetupFactories(IObjectResolver container, NetworkPrefabsConfig config)
@@ -31,9 +31,9 @@ namespace Application.EntryPoint
             _factories.Add(new PlayerFactory(container, config.PlayerPrefab));
         }
 
-        private void RegisterFactories()
+        private void RegisterFactories(NetworkManager networkManager)
         {
-            var prefabHandler = NetworkManager.Singleton.PrefabHandler;
+            var prefabHandler = networkManager.PrefabHandler;
 
             foreach (var factory in _factories)
             {

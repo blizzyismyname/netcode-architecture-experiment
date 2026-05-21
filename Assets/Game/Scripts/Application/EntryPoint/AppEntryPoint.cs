@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 using VContainer;
 
@@ -25,13 +26,15 @@ namespace Application.EntryPoint
 
         private static void SetupNetworkPrefabFactories(IObjectResolver container)
         {
+            var networkManager = container.Resolve<NetworkManager>();
+
             new NetworkFactoriesBootstrap()
-                .Initialize(container);
+                .Initialize(container, networkManager);
         }
 
         private static void SetupAppCore(IObjectResolver diContainer)
         {
-            new App(diContainer)
+            new AppContext(diContainer)
                 .Initialize();
         }
     }

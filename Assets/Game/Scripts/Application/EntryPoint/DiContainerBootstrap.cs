@@ -54,14 +54,16 @@ namespace Application.EntryPoint
         private void RegisterNetworkLayer(IContainerBuilder builder)
         {
             InstantiateNetworkManager(
-            out SinglePlayerTransport singlePlayerTransport,
+                out NetworkManager networkManager,
+                out SinglePlayerTransport singlePlayerTransport,
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
-            out UnityTransport unityTransport
+                out UnityTransport unityTransport
 #else
-            out FacepunchTransport facepunchTransport
+                out FacepunchTransport facepunchTransport
 #endif
             );
 
+            builder.RegisterInstance(networkManager).AsSelf();
             builder.RegisterInstance(singlePlayerTransport).AsSelf();
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             builder.RegisterInstance(unityTransport).AsSelf();
@@ -75,6 +77,7 @@ namespace Application.EntryPoint
         }
 
         private bool InstantiateNetworkManager(
+            out NetworkManager networkManager,
             out SinglePlayerTransport singlePlayerTransport,
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             out UnityTransport unityTransport
@@ -83,6 +86,7 @@ namespace Application.EntryPoint
 #endif
             )
         {
+            networkManager = null;
             singlePlayerTransport = null;
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             unityTransport = null;
@@ -98,7 +102,7 @@ namespace Application.EntryPoint
                 instance.name = "NetworkManager";
                 Object.DontDestroyOnLoad(instance);
 
-                if (!instance.TryGetComponent<NetworkManager>(out var _))
+                if (!instance.TryGetComponent<NetworkManager>(out var networkManagerComponent))
                 {
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
                     Debug.Log($"NetworkManager prefab does not contain NetworkManager component");
@@ -127,6 +131,7 @@ namespace Application.EntryPoint
                     return false;
                 }
 
+                networkManager = networkManagerComponent;
                 singlePlayerTransport = singlePlayerTransportComponent;
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
                 unityTransport = unityTransportComponent;
@@ -134,13 +139,17 @@ namespace Application.EntryPoint
                 facepunchTransport = facepunchTransportComponent;
 #endif
 
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.Log($"NetworkManager initialized: {NetworkManager.Singleton != null}");
+#endif
 
                 return true;
             }
             else
             {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 Debug.LogError("NetworkManager prefab not found in Resources!");
+#endif
                 return false;
             }
         }

@@ -12,6 +12,7 @@ namespace Infrastructure.Networking
 {
     public class NetworkServiceProvider : IInitializable
     {
+        private readonly NetworkManager _networkManager;
         private readonly NetworkEventBus _eventBus;
         private readonly SinglePlayerTransport _singlePlayerTransport;
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
@@ -24,6 +25,7 @@ namespace Infrastructure.Networking
         private INetworkService _networkService;
 
         public NetworkServiceProvider(
+            NetworkManager networkManager,
             NetworkEventBus eventBus,
             NetworkServiceFactory networkServiceFactory,
             SinglePlayerTransport singlePlayerTransport,
@@ -34,6 +36,7 @@ namespace Infrastructure.Networking
 #endif
             )
         {
+            _networkManager = networkManager;
             _eventBus = eventBus;
             _networkServiceFactory = networkServiceFactory;
             _singlePlayerTransport = singlePlayerTransport;
@@ -77,13 +80,13 @@ namespace Infrastructure.Networking
             switch (networkingMode)
             {
                 case NetworkingMode.Singleplayer:
-                    NetworkManager.Singleton.NetworkConfig.NetworkTransport = _singlePlayerTransport;
+                    _networkManager.NetworkConfig.NetworkTransport = _singlePlayerTransport;
                     break;
                 case NetworkingMode.Multiplayer:
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
-                    NetworkManager.Singleton.NetworkConfig.NetworkTransport = _unityTransport;
+                    _networkManager.NetworkConfig.NetworkTransport = _unityTransport;
 #else
-                    NetworkManager.Singleton.NetworkConfig.NetworkTransport = _facepunchTransport;
+                    _networkManager.NetworkConfig.NetworkTransport = _facepunchTransport;
 #endif
                     break;
             }
