@@ -1,9 +1,9 @@
 using UnityEngine;
 using VContainer;
 
-namespace Application.EntryPoint
+namespace Project.EntryPoint
 {
-    public class AppEntryPoint
+    public class ProjectEntryPoint
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         public static void Initialize()
@@ -31,7 +31,7 @@ namespace Application.EntryPoint
 
         private static void SetupAppCore(IObjectResolver diContainer)
         {
-            new App(diContainer)
+            new ProjectContext(diContainer)
                 .Initialize();
         }
     }

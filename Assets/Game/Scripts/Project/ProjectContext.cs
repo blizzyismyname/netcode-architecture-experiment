@@ -1,14 +1,14 @@
 using VContainer;
 
-namespace Application
+namespace Project
 {
-    public class App
+    public class ProjectContext
     {
-        public static App Instance;
+        public static ProjectContext Instance;
 
         public readonly IObjectResolver ProjectContainer;
 
-        public App(IObjectResolver projectContainer)
+        public ProjectContext(IObjectResolver projectContainer)
         {
             ProjectContainer = projectContainer;
         }

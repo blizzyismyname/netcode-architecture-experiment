@@ -1,4 +1,4 @@
-using Application;
+using Project;
 using Game.Factories;
 using UnityEngine;
 using VContainer;
@@ -11,7 +11,7 @@ namespace Game.Scene
 
         protected override void Awake()
         {
-            App.Instance.ProjectContainer.Inject(this);
+            ProjectContext.Instance.ProjectContainer.Inject(this);
 
             var sceneContainer = SetupSceneContainer(_container);
             SetupSceneContext(sceneContainer);
