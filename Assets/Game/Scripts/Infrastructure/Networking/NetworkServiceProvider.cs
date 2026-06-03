@@ -32,7 +32,7 @@ namespace Infrastructure.Networking
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             UnityTransport unityTransport
 #else
-            FacepunchTransport facepunchTransport
+            FacepunchTransport facepunchTransport;
 #endif
             )
         {
@@ -44,7 +44,7 @@ namespace Infrastructure.Networking
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             _unityTransport = unityTransport;
 #else
-            _facepunchTransport = facepunchTransport
+            _facepunchTransport = facepunchTransport;
 #endif
         }
 

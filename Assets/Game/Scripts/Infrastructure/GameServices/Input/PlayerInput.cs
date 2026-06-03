@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using VContainer.Unity;
 
-namespace Infrastructure.Input
+namespace Infrastructure.GameServices
 {
     public class PlayerInput : IInitializable
     {

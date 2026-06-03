@@ -1,6 +1,6 @@
-using Infrastructure.Input;
+using Infrastructure.GameServices;
 using Infrastructure.Networking;
-using Infrastructure.Settings;
+using Infrastructure.GameServices;
 using StateMachine;
 using System;
 using Unity.Netcode;

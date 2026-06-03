@@ -2,7 +2,7 @@ using Infrastructure.Utils;
 using Unity.Netcode;
 using UnityEngine;
 
-namespace Infrastructure.Input
+namespace Infrastructure.GameServices
 {
     public struct PlayerInputSnapshot : INetworkSerializable
     {

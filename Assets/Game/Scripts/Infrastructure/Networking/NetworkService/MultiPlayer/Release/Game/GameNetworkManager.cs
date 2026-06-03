@@ -48,9 +48,7 @@ namespace Infrastructure.Networking
                 Debug.LogError("Could not start host");
 #endif
                 _gameLobbyManager = null;
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
                 return Utils.Result.Fail("Could not start host");
-#endif
             }
 
             RegisterGlobalHandlers();

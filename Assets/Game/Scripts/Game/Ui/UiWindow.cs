@@ -1,5 +1,5 @@
 using Infrastructure.Events;
-using Infrastructure.Ui;
+using Infrastructure.GameServices;
 using UnityEngine;
 using VContainer;
 

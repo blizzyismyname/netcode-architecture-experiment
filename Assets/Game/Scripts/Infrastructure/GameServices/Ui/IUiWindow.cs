@@ -1,4 +1,4 @@
-namespace Infrastructure.Ui
+namespace Infrastructure.GameServices
 {
     public interface IUiWindow
     {

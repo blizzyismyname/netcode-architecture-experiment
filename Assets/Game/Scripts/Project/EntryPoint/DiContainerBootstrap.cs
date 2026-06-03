@@ -1,8 +1,8 @@
 using Infrastructure.Events;
-using Infrastructure.Input;
+using Infrastructure.GameServices;
 using Infrastructure.Networking;
-using Infrastructure.Settings;
-using Infrastructure.Ui;
+using Infrastructure.GameServices;
+using Infrastructure.GameServices;
 using Netcode.Transports.Facepunch;
 using Unity.Netcode;
 using Unity.Netcode.Transports.SinglePlayer;

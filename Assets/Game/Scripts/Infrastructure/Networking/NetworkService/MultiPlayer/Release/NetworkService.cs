@@ -160,7 +160,7 @@ namespace Infrastructure.Networking
         {
             if (_gameNetworkManager.IsHost)
             {
-                _networkEventBus.Publish(new MemberConnectedEvent(_networkBridge.GetSteamId(id), id));
+                _networkEventBus.Publish(new MemberDisconnectedEvent(_networkBridge.GetSteamId(id), id));
 
                 _networkBridge.UnregisterIdsUsingNetcodeId(id);
 

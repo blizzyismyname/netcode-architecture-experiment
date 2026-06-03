@@ -1,4 +1,4 @@
-using Infrastructure.Ui;
+using Infrastructure.GameServices;
 
 namespace Infrastructure.Events
 {

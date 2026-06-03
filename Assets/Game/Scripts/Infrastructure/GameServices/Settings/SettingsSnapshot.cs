@@ -1,4 +1,4 @@
-namespace Infrastructure.Settings
+namespace Infrastructure.GameServices
 {
     public struct SettingsSnapshot
     {

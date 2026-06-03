@@ -25,6 +25,12 @@ namespace Infrastructure.Networking
         {
             Utils.Result result = _gameNetworkManager.StartHost();
 
+            if (result.Failed)
+            {
+                _networkEventBus.Publish(new NetworkErrorEvent(result));
+                return new UniTaskVoid();
+            }
+
             _networkEventBus.Publish(new HostStartedEvent());
 
             return new UniTaskVoid();

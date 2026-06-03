@@ -1,7 +1,7 @@
 using Infrastructure.Events;
 using VContainer.Unity;
 
-namespace Infrastructure.Input
+namespace Infrastructure.GameServices
 {
     public class InputController : IInitializable
     {

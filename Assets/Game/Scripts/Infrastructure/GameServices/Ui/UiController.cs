@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 using VContainer.Unity;
 
-namespace Infrastructure.Ui
+namespace Infrastructure.GameServices
 {
     public class UiController : IInitializable
     {

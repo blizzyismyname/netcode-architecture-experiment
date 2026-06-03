@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Infrastructure.Settings
+namespace Infrastructure.GameServices
 {
     [CreateAssetMenu(fileName = "SettingsConfig", menuName = "Configs/Settings")]
     public class SettingsConfig : ScriptableObject

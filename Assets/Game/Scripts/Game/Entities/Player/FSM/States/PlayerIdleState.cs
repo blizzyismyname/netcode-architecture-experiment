@@ -1,4 +1,4 @@
-using Infrastructure.Input;
+using Infrastructure.GameServices;
 using StateMachine;
 
 namespace Game.Entities
