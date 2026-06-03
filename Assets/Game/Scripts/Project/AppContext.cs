@@ -1,7 +1,8 @@
 using VContainer;
 
-namespace Application
+namespace Project
 {
+<<<<<<<< HEAD:Assets/Game/Scripts/Project/AppContext.cs
     public class AppContext
     {
         public static AppContext Instance;
@@ -9,6 +10,15 @@ namespace Application
         public readonly IObjectResolver ProjectContainer;
 
         public AppContext(IObjectResolver projectContainer)
+========
+    public class ProjectContext
+    {
+        public static ProjectContext Instance;
+
+        public readonly IObjectResolver ProjectContainer;
+
+        public ProjectContext(IObjectResolver projectContainer)
+>>>>>>>> main:Assets/Game/Scripts/Project/ProjectContext.cs
         {
             ProjectContainer = projectContainer;
         }

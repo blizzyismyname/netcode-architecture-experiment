@@ -1,4 +1,4 @@
-using Application;
+using Project;
 using UnityEngine;
 using VContainer;
 
@@ -12,7 +12,7 @@ namespace Game.Systems
 
         protected virtual void Awake()
         {
-            AppContext.Instance.ProjectContainer.Inject(this);
+            ProjectContext.Instance.ProjectContainer.Inject(this);
 
             var sceneContainer = SetupSceneContainer(_container);
             SetupSceneContext(sceneContainer);

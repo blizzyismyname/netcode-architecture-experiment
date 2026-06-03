@@ -11,7 +11,7 @@ using UnityEngine;
 using VContainer;
 using VContainer.Unity;
 
-namespace Application.EntryPoint
+namespace Project.EntryPoint
 {
     public class DiContainerBootstrap
     {

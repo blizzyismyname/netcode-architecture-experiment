@@ -4,7 +4,7 @@ using UnityEngine;
 using VContainer;
 using Game.Factories;
 
-namespace Application.EntryPoint
+namespace Project.EntryPoint
 {
     public class NetworkFactoriesBootstrap
     {
