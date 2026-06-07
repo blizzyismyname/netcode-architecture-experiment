@@ -1,6 +1,5 @@
 using Infrastructure.GameServices;
 using Infrastructure.Networking;
-using Infrastructure.GameServices;
 using StateMachine;
 using System;
 using Unity.Netcode;
@@ -214,6 +213,7 @@ namespace Game.Entities
         {
             return new PlayerState
             {
+                Tick = _tick,
                 Position = _playerTransform.position,
                 LocalVelocity = _locomotion.Force,
                 PlayerRotation = _playerTransform.rotation,
