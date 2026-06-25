@@ -22,7 +22,7 @@ namespace Infrastructure.Networking
             switch (networkingMode)
             {
                 case NetworkingMode.Multiplayer:
-                    return CreateMultiPlayer();
+                    return CreateMultiplayer();
                 case NetworkingMode.Singleplayer:
                     return CreateSinglePlayer();
                 default:
@@ -40,8 +40,8 @@ namespace Infrastructure.Networking
             return new SinglePlayerNetworkService(networkBus, singleplayerGameNetworkManager);
         }
 
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-        private INetworkService CreateMultiPlayer()
+#if DEVELOPMENT_BUILD || UNITY_EDITOR || NON_STEAM_BUILD
+        private INetworkService CreateMultiplayer()
         {
             var networkBus = _container.Resolve<NetworkEventBus>();
             var networkManager = _container.Resolve<NetworkManager>();
@@ -52,7 +52,7 @@ namespace Infrastructure.Networking
             return new DevNetworkService(gameNetworkService, networkBus);
         }
 #else
-        private INetworkService CreateMultiPlayer()
+        private INetworkService CreateMultiplayer()
         {
             var networkBus = _container.Resolve<NetworkEventBus>();
             var networkManager = _container.Resolve<NetworkManager>();

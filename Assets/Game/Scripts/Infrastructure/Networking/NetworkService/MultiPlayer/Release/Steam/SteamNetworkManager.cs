@@ -2,12 +2,11 @@ using Cysharp.Threading.Tasks;
 using Steamworks;
 using Steamworks.Data;
 using System;
-using UnityEngine;
 using VContainer.Unity;
 
 namespace Infrastructure.Networking
 {
-    public class SteamNetworkManager : IInitializable
+    internal class SteamNetworkManager : IInitializable
     {
         public event Action<Lobby> OnLobbyEntered;
 
@@ -22,9 +21,7 @@ namespace Infrastructure.Networking
         {
             if (_lobby.HasValue)
             {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                Debug.LogError("You are alredy in lobby, can not create while in another lobby");
-#endif
+                Console.LogError("You are alredy in lobby, can not create while in another lobby");
                 return Utils.Result.Fail("Could not start lobby: You are alredy in lobby, can not create while in another lobby");
             }
 
@@ -34,23 +31,17 @@ namespace Infrastructure.Networking
 
                 if (lobby.HasValue)
                 {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                    Debug.Log("Created lobby");
-#endif
+                    Console.LogInfo("Created lobby");
                 }
                 else
                 {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                    Debug.LogError($"Could not start steam lobby due to unexpected error");
-#endif
+                    Console.LogError($"Could not start steam lobby due to unexpected error");
                     return Utils.Result.Fail($"Could not start steam lobby due to unexpected error");
                 }
             }
             catch (Exception e)
             {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                Debug.LogError($"Steam lobby setup error: {e.Message}");
-#endif
+                Console.LogError($"Steam lobby setup error: {e.Message}");
                 return Utils.Result.Fail($"Could not start steam lobby: {e.Message}");
             }
 
@@ -59,9 +50,7 @@ namespace Infrastructure.Networking
 
         public void LeaveLobby()
         {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.Log("Leaving current lobby");
-#endif
+            Console.LogInfo("Leaving current lobby");
             _lobby?.Leave();
             _lobby = null;
         }
@@ -87,9 +76,7 @@ namespace Infrastructure.Networking
             }
             catch (Exception e)
             {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                Debug.LogError("Could not join lobby: " + e.Message);
-#endif
+                Console.LogError("Could not join lobby: " + e.Message);
             }
         }
 
@@ -97,9 +84,7 @@ namespace Infrastructure.Networking
         {
             lobby.SetJoinable(true);
             lobby.SetFriendsOnly();
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.Log($"Lobby created: {lobby.Id}");
-#endif
+            Console.LogInfo($"Lobby created: {lobby.Id}");
         }
 
         private void OnLobbyEnteredHandler(Lobby lobby)
@@ -107,30 +92,22 @@ namespace Infrastructure.Networking
             if (_lobby.HasValue)
             {
                 lobby.Leave();
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                Debug.LogWarning("You can not join two lobbies at the same time");
-#endif
+                Console.LogWarning("You can not join two lobbies at the same time");
                 return;
             }
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.Log($"Entered lobby with id {lobby.Id}");
-#endif
+            Console.LogInfo($"Entered lobby with id {lobby.Id}");
             _lobby = lobby;
             OnLobbyEntered?.Invoke(lobby);
         }
 
         private void OnLobbyMemberJoin(Lobby lobby, Friend friend)
         {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.Log($"Member joined steam lobby with id {friend.Id}");
-#endif
+            Console.LogInfo($"Member joined steam lobby with id {friend.Id}");
         }
 
         private void OnLobbyMemberLeave(Lobby lobby, Friend friend)
         {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR   
-            Debug.Log($"Member left steam lobby with id {friend.Id}");
-#endif
+            Console.LogInfo($"Member left steam lobby with id {friend.Id}");
         }
 
         #endregion

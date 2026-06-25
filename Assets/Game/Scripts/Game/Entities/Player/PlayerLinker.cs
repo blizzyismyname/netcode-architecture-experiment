@@ -9,6 +9,7 @@ namespace Game.Entities
         [field: SerializeField] public Transform PlayerTransform { get; private set; }
         [field: SerializeField] public Transform HeadTransform { get; private set; }
         [field: SerializeField] public CharacterController CharacterController { get; private set; }
+        [field: SerializeField] public PlayerCameraController PlayerCameraController { get; private set; }
         [field: SerializeField] public PlayerConfig Config { get; private set; }
         [field: SerializeField] public Health Health { get; private set; }
     }

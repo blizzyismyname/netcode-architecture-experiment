@@ -2,37 +2,46 @@ using Infrastructure.Events;
 using Unity.Netcode;
 using Unity.Netcode.Transports.SinglePlayer;
 using Unity.Netcode.Transports.UTP;
-using VContainer.Unity;
-
-#if !DEVELOPMENT_BUILD && !UNITY_EDITOR
-using Netcode.Transports.Facepunch;
-#endif
 
 namespace Infrastructure.Networking
 {
-    public class NetworkServiceProvider : IInitializable
+    /// <summary>
+    /// Orchestrates network session initialization by dynamically switching transport layers
+    /// and creating the appropriate <see cref="INetworkService"/> based on the selected <see cref="NetworkingMode"/>.
+    /// Handles differentiation between single-player, local multiplayer (Unity Transport), 
+    /// and Steam multiplayer (Facepunch Transport) depending on the build configuration.
+    /// </summary>
+    public class NetworkServiceProvider
     {
         private readonly NetworkManager _networkManager;
         private readonly NetworkEventBus _eventBus;
         private readonly SinglePlayerTransport _singlePlayerTransport;
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEVELOPMENT_BUILD || UNITY_EDITOR || NON_STEAM_BUILD
         private readonly UnityTransport _unityTransport;
 #else
         private readonly FacepunchTransport _facepunchTransport;
 #endif
         private readonly NetworkServiceFactory _networkServiceFactory;
 
-        private INetworkService _networkService;
+        /// <summary>
+        /// Gets the currently active network service instance.
+        /// </summary>
+        public INetworkService NetworkService { get; private set; }
 
-        public NetworkServiceProvider(
+        /// <summary>
+        /// Gets the networking mode that is currently active.
+        /// </summary>
+        public NetworkingMode NetworkingMode { get; private set; }
+
+        internal NetworkServiceProvider(
             NetworkManager networkManager,
             NetworkEventBus eventBus,
             NetworkServiceFactory networkServiceFactory,
             SinglePlayerTransport singlePlayerTransport,
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEVELOPMENT_BUILD || UNITY_EDITOR || NON_STEAM_BUILD
             UnityTransport unityTransport
 #else
-            FacepunchTransport facepunchTransport;
+            FacepunchTransport facepunchTransport
 #endif
             )
         {
@@ -41,38 +50,39 @@ namespace Infrastructure.Networking
             _networkServiceFactory = networkServiceFactory;
             _singlePlayerTransport = singlePlayerTransport;
 
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEVELOPMENT_BUILD || UNITY_EDITOR || NON_STEAM_BUILD
             _unityTransport = unityTransport;
 #else
             _facepunchTransport = facepunchTransport;
 #endif
         }
 
-        public void Initialize()
+        /// <summary>
+        /// Configures the network for hosting a session and starts the host asynchronously.
+        /// </summary>
+        /// <param name="networkingMode">The desired networking mode (e.g., Singleplayer or Multiplayer).</param>
+        public void StartHost(NetworkingMode networkingMode)
         {
-            _eventBus.Subscribe<StartHostRequestEvent>(HandleStartHostRequestEvent);
-            _eventBus.Subscribe<StartClientRequestEvent>(HandleStartClientRequestEvent);
+            ChangeNetworkService(networkingMode);
+            NetworkService.StartHostAsync().Forget();
         }
 
-        private void HandleStartHostRequestEvent(StartHostRequestEvent ctx)
-        {
-            ChangeNetworkService(ctx.NetworkingMode);
-            _networkService.StartHostAsync().Forget();
-        }
-
-        private void HandleStartClientRequestEvent(StartClientRequestEvent _)
+        /// <summary>
+        /// Configures the network for multiplayer and starts the client asynchronously.
+        /// </summary>
+        public void StartClient()
         {
             ChangeNetworkService(NetworkingMode.Multiplayer);
-            _networkService.StartClientAsync().Forget();
+            NetworkService.StartClientAsync().Forget();
         }
 
         private void ChangeNetworkService(NetworkingMode networkingMode)
         {
-            _networkService?.Dispose();
+            NetworkService?.Dispose();
 
             SwitchTransport(networkingMode);
 
-            _networkService = _networkServiceFactory.Create(networkingMode);
+            NetworkService = _networkServiceFactory.Create(networkingMode);
         }
 
         private void SwitchTransport(NetworkingMode networkingMode)
@@ -83,7 +93,7 @@ namespace Infrastructure.Networking
                     _networkManager.NetworkConfig.NetworkTransport = _singlePlayerTransport;
                     break;
                 case NetworkingMode.Multiplayer:
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEVELOPMENT_BUILD || UNITY_EDITOR || NON_STEAM_BUILD
                     _networkManager.NetworkConfig.NetworkTransport = _unityTransport;
 #else
                     _networkManager.NetworkConfig.NetworkTransport = _facepunchTransport;

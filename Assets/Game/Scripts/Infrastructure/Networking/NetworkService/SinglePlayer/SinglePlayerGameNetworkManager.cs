@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Infrastructure.Networking
 {
-    public class SinglePlayerGameNetworkManager
+    internal class SinglePlayerGameNetworkManager
     {
         private readonly NetworkManager _networkManager;
 
@@ -26,10 +26,8 @@ namespace Infrastructure.Networking
         {
             if (!_networkManager.StartHost())
             {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                Debug.LogError("Could not start host");
+                Console.LogError("Could not start host");
                 return Utils.Result.Fail("Could not start host");
-#endif
             }
 
             RegisterGlobalHandlers();
@@ -43,9 +41,7 @@ namespace Infrastructure.Networking
 
         public void KickMember(ulong netcodeId)
         {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.LogError("Kicking members is not supported in singleplaer mode");
-#endif
+            Console.LogWarning("Kicking members is not supported in singleplaer mode");
         }
 
         public void ShutdownHost()
@@ -80,9 +76,7 @@ namespace Infrastructure.Networking
 
         private void OnClientConnectedHandler(ulong clientId)
         {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.Log("Client connected to the game lobby");
-#endif
+            Console.LogInfo("Client connected to the game lobby");
             OnClientConnected?.Invoke();
         }
 
@@ -90,9 +84,7 @@ namespace Infrastructure.Networking
         {
             string reason = _networkManager.DisconnectReason;
             string reasonMessage = reason != string.Empty ? reason : "Unexpected error";
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.Log($"Client disconnected from game the lobby: {reasonMessage}");
-#endif
+            Console.LogInfo($"Client disconnected from game the lobby: {reasonMessage}");
 
             UnregisterGlobalHandlers();
 

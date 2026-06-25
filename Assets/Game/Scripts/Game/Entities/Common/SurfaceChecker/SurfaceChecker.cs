@@ -21,11 +21,11 @@ namespace Game.Entities
         public void Tick()
         {
             bool isIntersecting = Physics.SphereCast(
-                _entityTransform.position + _config.Origin, 
-                _config.Radius, 
-                _config.Direction, 
-                out RaycastHit info, 
-                _config.MaxDistance, 
+                _entityTransform.position + _config.Origin,
+                _config.Radius,
+                _config.Direction,
+                out RaycastHit info,
+                _config.MaxDistance,
                 _config.Mask);
 
             IntersectionInfo = info;

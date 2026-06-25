@@ -7,5 +7,7 @@ namespace Game.Factories
     public class UiPrefabsConfig : ScriptableObject
     {
         [field: SerializeField] public GameObject MainMenuPrefab { get; private set; }
+        [field: SerializeField] public GameObject SettingsMenuPrefab { get; private set; }
+        [field: SerializeField] public GameObject EscapeMenuPrefab { get; private set; }
     }
 }

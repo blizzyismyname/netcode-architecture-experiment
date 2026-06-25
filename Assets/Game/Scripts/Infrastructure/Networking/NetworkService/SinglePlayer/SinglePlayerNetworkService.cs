@@ -1,11 +1,10 @@
 using Cysharp.Threading.Tasks;
 using Infrastructure.Events;
-using UnityEngine;
 using VContainer.Unity;
 
 namespace Infrastructure.Networking
 {
-    public class SinglePlayerNetworkService : IInitializable, INetworkService
+    internal class SinglePlayerNetworkService : IInitializable, INetworkService
     {
         private readonly NetworkEventBus _networkEventBus;
         private readonly SinglePlayerGameNetworkManager _gameNetworkManager;
@@ -38,9 +37,7 @@ namespace Infrastructure.Networking
 
         public UniTaskVoid StartClientAsync()
         {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.LogWarning("Client is not supported in singleplayer");
-#endif
+            Console.LogWarning("Client is not supported in singleplayer");
             return new UniTaskVoid();
         }
 
@@ -77,17 +74,13 @@ namespace Infrastructure.Networking
 
         public ulong GetNetcodeId(ulong steamId)
         {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.LogWarning("SteamIds are not supported in singleplayer mode");
-#endif
+            Console.LogWarning("SteamIds are not supported in singleplayer mode");
             return default(ulong);
         }
 
         public ulong GetSteamId(ulong netcodeId)
         {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.LogWarning("SteamIds are not supported in singleplayer mode");
-#endif
+            Console.LogWarning("SteamIds are not supported in singleplayer mode");
             return default(ulong);
         }
 

@@ -2200,6 +2200,7 @@ GameObject:
   - component: {fileID: 2866405744460299953}
   - component: {fileID: 3898415860604958989}
   - component: {fileID: 1576731753045728599}
+  - component: {fileID: -102308332083391922}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -2305,6 +2306,7 @@ MonoBehaviour:
   <PlayerTransform>k__BackingField: {fileID: 5839854199831304090}
   <HeadTransform>k__BackingField: {fileID: 6129547445983455243}
   <CharacterController>k__BackingField: {fileID: 2711875239557168068}
+  <PlayerCameraController>k__BackingField: {fileID: -102308332083391922}
   <Config>k__BackingField: {fileID: 11400000, guid: b1ca1e35547bd7a45a78f88b612278c9, type: 2}
   <Health>k__BackingField: {fileID: 1576731753045728599}
 --- !u!114 &1576731753045728599
@@ -2320,6 +2322,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Entities.Health
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &-102308332083391922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7498361113772994502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3acf83c9827398941b58557dd2dcb312, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Entities.PlayerCameraController
 --- !u!1 &7531682137945250545
 GameObject:
   m_ObjectHideFlags: 0

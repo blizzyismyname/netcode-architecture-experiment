@@ -16,7 +16,6 @@ namespace Game.Entities
         private const float OBSERVER_SMOOTH_SPEED = 45f;
 
         /// Dependencies ///
-        [Inject] private SettingsService _settings;
         [Inject] private PlayerInput _playerInput;
 
         [SerializeField] private PlayerLinker _playerLinker;
@@ -31,6 +30,7 @@ namespace Game.Entities
         private SurfaceChecker _ceilingChecker;
         private PlayerLocomotion _locomotion;
         private FiniteStateMachine _stateMachine;
+        private PlayerCameraController _playerCameraController;
 
         /// Events ///
         public event Action<PlayerState> OnStateUpdate;
@@ -40,9 +40,6 @@ namespace Game.Entities
         private uint _tick = 0;
         private float _timeAccumulator = 0f;
         private PlayerInputSnapshot[] _snapshotBuffer = new PlayerInputSnapshot[BUFFER_SIZE];
-
-        private float _yaw;
-        private float _pitch;
 
         private readonly NetworkVariable<PlayerState> _networkState = new NetworkVariable<PlayerState>(writePerm: NetworkVariableWritePermission.Server);
 
@@ -65,19 +62,15 @@ namespace Game.Entities
             _groundChecker = groundChecker;
             _ceilingChecker = ceilingChecker;
 
-            _cc = _playerLinker.CharacterController;
+            _playerCameraController = _playerLinker.PlayerCameraController;
             _headTransform = _playerLinker.HeadTransform;
+            _cc = _playerLinker.CharacterController;
             _playerTransform = _playerLinker.PlayerTransform;
         }
 
         public void Initialize()
         {
             if (!IsOwner && !IsServer) HandleObserverInitialize();
-        }
-
-        public override void OnNetworkSpawn()
-        {
-            if (IsOwner) _playerLinker.CameraObject.SetActive(true);
         }
 
         private void Update()
@@ -88,11 +81,6 @@ namespace Game.Entities
             }
 
             if (IsOwner) HandleSimulationTick();
-        }
-
-        private void LateUpdate()
-        {
-            if (IsOwner) RotateCamera();
         }
 
         private void HandleSimulationTick()
@@ -120,19 +108,6 @@ namespace Game.Entities
             _locomotion.ApplyMovement();
         }
 
-        private void RotateCamera()
-        {
-            float sensitivity = _settings.MouseSensitivity;
-
-            _yaw += _playerInput.LookInput.x * sensitivity * Time.deltaTime;
-            _pitch -= _playerInput.LookInput.y * sensitivity * Time.deltaTime;
-            _pitch = Mathf.Clamp(_pitch, -90f, 90f);
-
-            _headTransform.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
-
-            transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
-        }
-
 
         #region Client owner
 
@@ -154,7 +129,7 @@ namespace Game.Entities
 
             Simulate(snapshot);
 
-            SendDataToServerRpc(snapshot, _yaw, _pitch, transform.position);
+            SendDataToServerRpc(snapshot, _playerCameraController.Yaw, _playerCameraController.Pitch, transform.position);
         }
 
 
@@ -216,8 +191,8 @@ namespace Game.Entities
                 Tick = _tick,
                 Position = _playerTransform.position,
                 LocalVelocity = _locomotion.Force,
-                PlayerRotation = _playerTransform.rotation,
-                HeadLocalRotation = _headTransform.localRotation,
+                Yaw = _playerCameraController.Yaw,
+                Pitch = _playerCameraController.Pitch,
                 StateMachineState = _stateMachine.State
             };
         }
@@ -249,8 +224,11 @@ namespace Game.Entities
         private void HandleObserverUpdate(PlayerState pervState, PlayerState newState)
         {
             transform.position = Vector3.Lerp(transform.position, newState.Position, Time.deltaTime * OBSERVER_SMOOTH_SPEED);
-            transform.rotation = Quaternion.Slerp(transform.rotation, newState.PlayerRotation, Time.deltaTime * OBSERVER_SMOOTH_SPEED);
-            _headTransform.localRotation = Quaternion.Slerp(_headTransform.localRotation, newState.HeadLocalRotation, Time.deltaTime * OBSERVER_SMOOTH_SPEED);
+
+            float lerpedYaw = Mathf.Lerp(_playerCameraController.Yaw, newState.Yaw, Time.deltaTime * OBSERVER_SMOOTH_SPEED);
+            float lerpedPitch = Mathf.Lerp(_playerCameraController.Pitch, newState.Pitch, Time.deltaTime * OBSERVER_SMOOTH_SPEED);
+
+            _playerCameraController.SetRotation(lerpedYaw, lerpedPitch);
 
             OnStateUpdate?.Invoke(newState);
         }

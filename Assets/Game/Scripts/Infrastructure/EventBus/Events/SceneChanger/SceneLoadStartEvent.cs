@@ -18,5 +18,4 @@ namespace Infrastructure.Events
             AsyncOperation = asyncOperation;
         }
     }
-
 }

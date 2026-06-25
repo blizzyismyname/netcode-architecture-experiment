@@ -3,7 +3,7 @@ using Unity.Netcode;
 
 namespace Infrastructure.Networking
 {
-    public static class NetworkBridgeSyncUtils
+    internal static class NetworkBridgeSyncUtils
     {
         public const string SYNC_BRIDGE_MSG = "SyncBridge";
 

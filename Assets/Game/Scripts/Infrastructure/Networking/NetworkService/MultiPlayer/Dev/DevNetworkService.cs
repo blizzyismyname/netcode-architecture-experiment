@@ -5,7 +5,7 @@ using VContainer.Unity;
 
 namespace Infrastructure.Networking
 {
-    public class DevNetworkService : IInitializable, INetworkService
+    internal class DevNetworkService : IInitializable, INetworkService
     {
         private readonly DevGameNetworkManager _gameNetworkManager;
         private readonly NetworkEventBus _networkEventBus;
@@ -121,17 +121,13 @@ namespace Infrastructure.Networking
 
         public ulong GetNetcodeId(ulong steamId)
         {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.LogWarning("SteamIds are not supported in dev network service version");
-#endif
+            Console.LogWarning("SteamIds are not supported in dev network service version");
             return default(ulong);
         }
 
         public ulong GetSteamId(ulong netcodeId)
         {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.LogWarning("SteamIds are not supported in dev network service version");
-#endif
+            Console.LogWarning("SteamIds are not supported in dev network service version");
             return default(ulong);
         }
 

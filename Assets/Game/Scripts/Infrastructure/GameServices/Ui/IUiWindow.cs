@@ -9,5 +9,6 @@ namespace Infrastructure.GameServices
         void Show();
         void Toggle();
         void Hide();
+        void OnEscape();
     }
 }

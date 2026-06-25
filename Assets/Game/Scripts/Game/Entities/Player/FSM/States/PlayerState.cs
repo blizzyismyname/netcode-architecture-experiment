@@ -10,8 +10,8 @@ namespace Game.Entities
 
         public Vector3 Position;
         public Vector3 LocalVelocity;
-        public Quaternion HeadLocalRotation;
-        public Quaternion PlayerRotation;
+        public float Yaw;
+        public float Pitch;
         public States StateMachineState;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
@@ -19,8 +19,8 @@ namespace Game.Entities
             serializer.SerializeValue(ref Tick);
             serializer.SerializeValue(ref Position);
             serializer.SerializeValue(ref LocalVelocity);
-            serializer.SerializeValue(ref HeadLocalRotation);
-            serializer.SerializeValue(ref PlayerRotation);
+            serializer.SerializeValue(ref Yaw);
+            serializer.SerializeValue(ref Pitch);
             serializer.SerializeValue(ref StateMachineState);
         }
     }

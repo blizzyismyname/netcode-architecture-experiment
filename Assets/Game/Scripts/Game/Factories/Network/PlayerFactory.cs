@@ -8,9 +8,11 @@ namespace Game.Factories
 {
     public class PlayerFactory : NetworkPrefabFactory
     {
-        public PlayerFactory(IObjectResolver container, GameObject playerPrefab) : base(container)
+        private readonly NetworkManager _natworkManager;
+
+        public PlayerFactory(IObjectResolver container, GameObject playerPrefab, NetworkManager networkManager) : base(container, playerPrefab)
         {
-            Prefab = playerPrefab;
+            _natworkManager = networkManager;
         }
 
         public override NetworkObject Instantiate(ulong ownerClientId, Vector3 position, Quaternion rotation)
@@ -19,32 +21,31 @@ namespace Game.Factories
 
             if (!obj.TryGetComponent<NetworkObject>(out var networkObject))
             {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                Debug.LogError("Prefab does not contain NetworkObject component!");
-#endif
+                Console.LogError("Prefab does not contain NetworkObject component!");
                 return null;
             }
             if (!obj.TryGetComponent(out Player player))
             {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                Debug.LogError("Player prefab does not contain Player script");
-#endif
+                Console.LogError("Player prefab does not contain Player script");
                 return null;
             }
             if (!obj.TryGetComponent(out PlayerLinker linker))
             {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                Debug.LogError("Player prefab does not contain PlayerLinker script");
-#endif
+                Console.LogError("Player prefab does not contain PlayerLinker script");
                 return null;
             }
 
-            SetupPlayer(player, linker, networkObject);
+            bool isLocalClientOwner = _natworkManager.LocalClientId == ownerClientId;
+
+            Console.LogInfo($"Spawning player with parameters: [OwnerClientId-{ownerClientId}] [IsLocalClientOwner-{isLocalClientOwner}]");
+
+            SetupPlayer(player, linker, isLocalClientOwner);
+            SetupPlayerCameraController(linker, isLocalClientOwner);
 
             return networkObject;
         }
 
-        private void SetupPlayer(Player player, PlayerLinker linker, NetworkObject networkObject)
+        private void SetupPlayer(Player player, PlayerLinker linker, bool isLocalClientOwner)
         {
             var playerConfig = linker.Config;
 
@@ -58,7 +59,7 @@ namespace Game.Factories
 
             var playerLocomotion = new PlayerLocomotion(linker.CharacterController, linker.PlayerTransform, linker.Config);
             var stateMachine = PlayerFSMbuilder.Build(
-                playerLocomotion, 
+                playerLocomotion,
                 playerConfig,
                 groundChecker,
                 ceilingChecker,
@@ -66,7 +67,6 @@ namespace Game.Factories
                 jumpBufferHandler,
                 playerColliderAdjuster
                 );
-
 
             linker.Health.Initialize(playerConfig.MaxHealth);
 
@@ -79,6 +79,16 @@ namespace Game.Factories
                 ceilingChecker
                 );
             player.Initialize();
+        }
+
+        private void SetupPlayerCameraController(PlayerLinker linker, bool isLocalClientOwner)
+        {
+            var cameraController = linker.PlayerCameraController;
+
+            cameraController.Construct(linker.HeadTransform);
+            cameraController.SetEnabled(isLocalClientOwner);
+
+            linker.CameraObject.SetActive(isLocalClientOwner);
         }
     }
 }

@@ -24,9 +24,7 @@ namespace Game.Factories
             }
             else
             {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                Debug.LogError("Prefab does not contain UiWindow component, returning null");
-#endif
+                Console.LogError("Prefab does not contain UiWindow component, returning null");
                 return null;
             }
         }
@@ -40,9 +38,7 @@ namespace Game.Factories
             }
             else
             {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                Debug.LogError("Prefab does not contain UiWindow component, returning null");
-#endif
+                Console.LogError("Prefab does not contain UiWindow component, returning null");
                 return null;
             }
         }
@@ -56,9 +52,7 @@ namespace Game.Factories
             }
             else
             {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                Debug.LogError("Prefab does not contain UiWindow component, returning null");
-#endif
+                Console.LogError("Prefab does not contain UiWindow component, returning null");
                 return null;
             }
         }
@@ -72,9 +66,7 @@ namespace Game.Factories
             }
             else
             {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                Debug.LogError("Prefab does not contain UiWindow component, returning null");
-#endif
+                Console.LogError("Prefab does not contain UiWindow component, returning null");
                 return null;
             }
         }
@@ -88,9 +80,7 @@ namespace Game.Factories
             }
             else
             {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                Debug.LogError("Prefab does not contain UiWindow component, returning null");
-#endif
+                Console.LogError("Prefab does not contain UiWindow component, returning null");
                 return null;
             }
         }

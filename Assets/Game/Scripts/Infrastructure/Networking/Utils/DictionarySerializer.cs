@@ -3,7 +3,7 @@ using Unity.Netcode;
 
 namespace Infrastructure.Networking
 {
-    public static class DictionarySerializer
+    internal static class DictionarySerializer
     {
         public static void WriteDictionary(this FastBufferWriter writer, IReadOnlyDictionary<ulong, ulong> dict)
         {

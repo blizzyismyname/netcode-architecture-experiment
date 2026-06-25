@@ -21,7 +21,7 @@ namespace Game.Entities
 
         public void Exit()
         {
-            
+
         }
 
         public void Tick(PlayerInputSnapshot inputSnapshot)

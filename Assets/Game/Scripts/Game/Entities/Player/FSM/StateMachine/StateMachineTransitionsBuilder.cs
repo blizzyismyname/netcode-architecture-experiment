@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 namespace StateMachine
-{ 
+{
     public class StateMachineTransitionBuilder
     {
         private List<Transition> _transitions = new List<Transition>();

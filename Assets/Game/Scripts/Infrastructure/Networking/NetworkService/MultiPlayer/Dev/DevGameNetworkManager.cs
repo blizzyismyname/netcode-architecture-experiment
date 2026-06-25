@@ -1,10 +1,9 @@
 using System;
 using Unity.Netcode;
-using UnityEngine;
 
 namespace Infrastructure.Networking
 {
-    public class DevGameNetworkManager
+    internal class DevGameNetworkManager
     {
         private readonly NetworkManager _networkManager;
 
@@ -39,9 +38,7 @@ namespace Infrastructure.Networking
 
             if (!_networkManager.StartHost())
             {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                Debug.LogError("Could not start host");
-#endif
+                Console.LogError("Could not start host");
                 _gameLobbyManager = null;
                 return Utils.Result.Fail("Could not start host");
             }
@@ -54,9 +51,7 @@ namespace Infrastructure.Networking
         {
             if (!_networkManager.StartClient())
             {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                Debug.LogError("Could not start client");
-#endif
+                Console.LogError("Could not start client");
                 return Utils.Result.Fail("Could not start client");
             }
 
@@ -127,9 +122,7 @@ namespace Infrastructure.Networking
             response.Approved = true;
             response.CreatePlayerObject = false;
             response.Pending = false;
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.Log($"Connection approved: netcodeId: {clientId}");
-#endif
+            Console.LogInfo($"Connection approved: netcodeId: {clientId}");
             OnJoinApproved?.Invoke(clientId);
         }
 
@@ -138,9 +131,7 @@ namespace Infrastructure.Networking
             response.Approved = false;
             response.Reason = message;
             response.Pending = false;
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.Log($"Connection rejected: {message}");
-#endif
+            Console.LogInfo($"Connection rejected: {message}");
             OnApprovalRejected?.Invoke();
         }
 
@@ -174,9 +165,7 @@ namespace Infrastructure.Networking
         {
             if (NetcodeId == clientId)
             {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                Debug.Log("Client connected to the game lobby");
-#endif
+                Console.LogInfo("Client connected to the game lobby");
                 OnClientConnected?.Invoke();
                 return;
             }
@@ -195,9 +184,7 @@ namespace Infrastructure.Networking
             {
                 string reason = _networkManager.DisconnectReason;
                 string reasonMessage = reason != string.Empty ? reason : "Unexpected error";
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                Debug.Log($"Client disconnected from game the lobby: {reasonMessage}");
-#endif
+                Console.LogInfo($"Client disconnected from game the lobby: {reasonMessage}");
 
                 UnregisterGlobalHandlers();
                 UnregisterClientHandlers();
@@ -218,18 +205,14 @@ namespace Infrastructure.Networking
         {
             if (!IsSessionOwner(senderId))
             {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                Debug.LogWarning($"Unauthorized client with id {senderId} tried to broadcast shutdown message");
-#endif
+                Console.LogWarning($"Unauthorized client with id {senderId} tried to broadcast shutdown message");
                 return;
             }
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.Log("Recieved remote host shutdown message");
-#endif
+            Console.LogInfo("Recieved remote host shutdown message");
             OnRemoteHostShutdown?.Invoke();
         }
 
-#endregion
+        #endregion
 
         public ulong NetcodeId => _networkManager.LocalClientId;
         public bool IsSessionOwner(ulong id)

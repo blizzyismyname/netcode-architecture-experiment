@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Ui.MainMenuUi
   <RequiresCursor>k__BackingField: 1
-  <Id>k__BackingField: mainmenu_menu
+  <Id>k__BackingField: menu_mainmenu
   <Active>k__BackingField: 0
   _uiRoot: {fileID: 6163807799726569607}
   _document: {fileID: 6601160736220651750}

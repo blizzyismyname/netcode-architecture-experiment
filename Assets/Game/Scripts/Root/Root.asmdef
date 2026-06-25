@@ -1,0 +1,21 @@
+{
+    "name": "Root",
+    "rootNamespace": "Root",
+    "references": [
+        "GUID:574e2bbe0b958584e875a5029e399097",
+        "GUID:1491147abca9d7d4bb7105af628b223e",
+        "GUID:b0214a6008ed146ff8f122a6a9c2f6cc",
+        "GUID:f378b2572c2f98a4fbdc4e773d307f0f",
+        "GUID:fdfc776d01caefa479ca755dcce277c4",
+        "GUID:326da5c02c8316d4fbe151d9d47539cf"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -7,7 +7,7 @@ namespace Game.Entities
     public class PlayerFSMbuilder
     {
         public static FiniteStateMachine Build(
-            PlayerLocomotion playerLocomotion, 
+            PlayerLocomotion playerLocomotion,
             PlayerConfig playerConfig,
             SurfaceChecker groundChecker,
             SurfaceChecker ceilingChecker,
@@ -28,44 +28,44 @@ namespace Game.Entities
             var transitionsBuilder = new StateMachineTransitionBuilder();
 
             transitionsBuilder.Register(
-                States.Player_Walk, 
+                States.Player_Walk,
                 new HashSet<States>() { States.Player_Idle, States.Player_Walk, States.Player_Airborne, States.Player_Sprint, States.Player_Crouch, States.Player_Jump },
                 (PlayerInputSnapshot snapshot) => snapshot.InputVector.sqrMagnitude > float.Epsilon,
                 0
                 );
 
             transitionsBuilder.Register(
-                States.Player_Sprint, 
+                States.Player_Sprint,
                 new HashSet<States>() { States.Player_Idle, States.Player_Walk, States.Player_Airborne, States.Player_Sprint, States.Player_Crouch, States.Player_Jump },
-                (PlayerInputSnapshot snapshot) => 
-                snapshot.InputVector.sqrMagnitude > float.Epsilon 
+                (PlayerInputSnapshot snapshot) =>
+                snapshot.InputVector.sqrMagnitude > float.Epsilon
                 && snapshot.Sprint,
                 1
                 );
 
             transitionsBuilder.Register(
-                States.Player_Jump, 
+                States.Player_Jump,
                 new HashSet<States>() { States.Player_Idle, States.Player_Walk, States.Player_Sprint, States.Player_Crouch },
                 (PlayerInputSnapshot snapshot) => coyoteTimeHandler.GetAndReset() && jumpBufferHandler.GetAndReset(),
                 2
                 );
 
             transitionsBuilder.Register(
-                States.Player_Crouch, 
+                States.Player_Crouch,
                 new HashSet<States>() { States.Player_Idle, States.Player_Walk, States.Player_Airborne, States.Player_Sprint, States.Player_Crouch, States.Player_Jump },
                 (PlayerInputSnapshot snapshot) => snapshot.Crouch,
                 3
                 );
 
             transitionsBuilder.Register(
-                States.Player_Airborne, 
+                States.Player_Airborne,
                 new HashSet<States>() { States.Player_Idle, States.Player_Walk, States.Player_Airborne, States.Player_Sprint, States.Player_Crouch, States.Player_Jump },
                 (PlayerInputSnapshot snapshot) => !groundChecker.Intersecting,
                 4
                 );
 
             transitionsBuilder.Register(
-                States.Player_Idle, 
+                States.Player_Idle,
                 new HashSet<States>() { States.Player_Idle, States.Player_Walk, States.Player_Airborne, States.Player_Sprint, States.Player_Crouch, States.Player_Jump },
                 (PlayerInputSnapshot _) => true,
                 -1

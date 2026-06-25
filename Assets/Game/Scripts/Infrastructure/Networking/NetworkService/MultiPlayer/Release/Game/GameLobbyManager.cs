@@ -1,6 +1,6 @@
 namespace Infrastructure.Networking
 {
-    public class GameLobbyManager
+    internal class GameLobbyManager
     {
         private int _lobbyMemberCount;
 

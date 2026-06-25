@@ -8,12 +8,12 @@ namespace Game.Factories
     public abstract class NetworkPrefabFactory : INetworkPrefabInstanceHandler
     {
         protected readonly IObjectResolver _container;
+        public readonly GameObject Prefab;
 
-        public GameObject Prefab { get; protected set; }
-
-        public NetworkPrefabFactory(IObjectResolver container)
+        public NetworkPrefabFactory(IObjectResolver container, GameObject prefab)
         {
             _container = container;
+            Prefab = prefab;
         }
 
         public virtual NetworkObject Instantiate(ulong ownerClientId, Vector3 position, Quaternion rotation)
@@ -22,9 +22,7 @@ namespace Game.Factories
 
             if (!obj.TryGetComponent<NetworkObject>(out var networkObject))
             {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-                Debug.LogError("Prefab does not contain NetworkObject component!");
-#endif
+                Console.LogError("Prefab does not contain NetworkObject component!");
                 return null;
             }
 

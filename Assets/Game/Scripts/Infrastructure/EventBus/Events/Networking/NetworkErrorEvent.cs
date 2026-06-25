@@ -4,9 +4,9 @@ namespace Infrastructure.Events
     {
         public Utils.Result Result { get; }
 
-        public NetworkErrorEvent(Utils.Result result) 
-        { 
-            Result = result; 
+        public NetworkErrorEvent(Utils.Result result)
+        {
+            Result = result;
         }
     }
 }

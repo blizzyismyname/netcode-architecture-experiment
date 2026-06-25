@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine;
 
 namespace Infrastructure.Networking
 {
-    public class NetworkBridge
+    internal class NetworkBridge
     {
         private Dictionary<ulong, ulong> _steamIdToNetCodeId = new Dictionary<ulong, ulong>();
         private Dictionary<ulong, ulong> _netcodeIdToSteamId = new Dictionary<ulong, ulong>();
@@ -23,9 +22,7 @@ namespace Infrastructure.Networking
                 _netcodeIdToSteamId.Remove(netcodeId);
                 return;
             }
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.LogError("No id match found in registries");
-#endif
+            Console.LogError("No id match found in registries");
         }
 
         public void UnregisterIdsUsingNetcodeId(ulong id)
@@ -36,9 +33,7 @@ namespace Infrastructure.Networking
                 _steamIdToNetCodeId.Remove(steamId);
                 return;
             }
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.LogError("No id match found in registries");
-#endif
+            Console.LogError("No id match found in registries");
         }
 
         public ulong GetSteamId(ulong netcodeId)
@@ -47,9 +42,7 @@ namespace Infrastructure.Networking
             {
                 return steamId;
             }
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.LogError("No netcode id match found");
-#endif
+            Console.LogError("No netcode id match found");
             return 0;
         }
 
@@ -59,9 +52,7 @@ namespace Infrastructure.Networking
             {
                 return netcodeId;
             }
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.LogError("No steam id match found");
-#endif
+            Console.LogError("No steam id match found");
             return 0;
         }
 

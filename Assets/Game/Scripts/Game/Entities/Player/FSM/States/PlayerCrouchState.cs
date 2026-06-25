@@ -13,9 +13,9 @@ namespace Game.Entities
         public bool IsSatisfied => !_ceilingChecker.Intersecting;
 
         public PlayerCrouchState(
-            PlayerLocomotion playerLocomotion, 
-            PlayerColliderAdjuster playerColliderAdjuster, 
-            SurfaceChecker ceilinghecker, 
+            PlayerLocomotion playerLocomotion,
+            PlayerColliderAdjuster playerColliderAdjuster,
+            SurfaceChecker ceilinghecker,
             PlayerConfig config)
         {
             _locomotion = playerLocomotion;
