@@ -67,5 +67,10 @@ namespace Infrastructure.GameServices
         {
             Tick = tick;
         }
+
+        public override string ToString()
+        {
+            return $"Tick: {Tick}, MoveX: {MoveX}, MoveY: {MoveY}";
+        }
     }
 }

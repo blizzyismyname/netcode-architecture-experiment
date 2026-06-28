@@ -1,17 +1,19 @@
+using System;
 using Infrastructure.GameServices;
 using UnityEngine;
 using UnityEngine.UIElements;
-using VContainer;
 
 namespace Game.Ui
 {
     public abstract class UiWindow : MonoBehaviour, IUiWindow
     {
-        [Inject] private UiController _uiController;
-
         [field: SerializeField] public bool RequiresCursor { get; protected set; }
         [field: SerializeField] public string Id { get; protected set; }
         [field: SerializeField] public bool Active { get; protected set; }
+        
+        public event Action OnBeforeDestroy;
+        public event Action OnEscape;
+        
         [SerializeField] protected UIDocument _document;
 
         protected VisualElement _root;
@@ -47,29 +49,14 @@ namespace Game.Ui
             Active = false;
         }
 
-        public virtual void RequestShow()
+        public virtual void HandleOnEscapePressed()
         {
-            _uiController.ShowUi(this);
-        }
-
-        public virtual void RequestToggle()
-        {
-            _uiController.ToggleUi(this);
-        }
-
-        public virtual void RequestHide()
-        {
-            _uiController.HideUi(this);
-        }
-
-        public virtual void OnEscape()
-        {
-            RequestHide();
+            OnEscape?.Invoke();
         }
 
         protected virtual void OnDestroy()
         {
-            RequestHide();
+            OnBeforeDestroy?.Invoke();
         }
     }
 }

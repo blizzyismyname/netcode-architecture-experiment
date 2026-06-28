@@ -9,8 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2075645486846406501}
-  - component: {fileID: 4027750759081379906}
   - component: {fileID: 6601160736220651750}
+  - component: {fileID: 4027750759081379906}
   m_Layer: 0
   m_Name: MainMenu
   m_TagString: Untagged
@@ -33,23 +33,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4027750759081379906
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6163807799726569607}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de3bfc94bd3aec94983cc4ea394957a6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Game.Ui.MainMenuUi
-  <RequiresCursor>k__BackingField: 1
-  <Id>k__BackingField: menu_mainmenu
-  <Active>k__BackingField: 0
-  _uiRoot: {fileID: 6163807799726569607}
-  _document: {fileID: 6601160736220651750}
 --- !u!114 &6601160736220651750
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -73,3 +56,19 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
+--- !u!114 &4027750759081379906
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6163807799726569607}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de3bfc94bd3aec94983cc4ea394957a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Ui.MainMenuUi
+  <RequiresCursor>k__BackingField: 1
+  <Id>k__BackingField: menu_mainmenu
+  <Active>k__BackingField: 0
+  _document: {fileID: 6601160736220651750}

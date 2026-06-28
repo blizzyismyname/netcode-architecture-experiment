@@ -1,4 +1,3 @@
-using Infrastructure.Events;
 using Unity.Netcode;
 using Unity.Netcode.Transports.SinglePlayer;
 using Unity.Netcode.Transports.UTP;
@@ -14,7 +13,6 @@ namespace Infrastructure.Networking
     public class NetworkServiceProvider
     {
         private readonly NetworkManager _networkManager;
-        private readonly NetworkEventBus _eventBus;
         private readonly SinglePlayerTransport _singlePlayerTransport;
 #if DEVELOPMENT_BUILD || UNITY_EDITOR || NON_STEAM_BUILD
         private readonly UnityTransport _unityTransport;
@@ -35,7 +33,6 @@ namespace Infrastructure.Networking
 
         internal NetworkServiceProvider(
             NetworkManager networkManager,
-            NetworkEventBus eventBus,
             NetworkServiceFactory networkServiceFactory,
             SinglePlayerTransport singlePlayerTransport,
 #if DEVELOPMENT_BUILD || UNITY_EDITOR || NON_STEAM_BUILD
@@ -46,7 +43,6 @@ namespace Infrastructure.Networking
             )
         {
             _networkManager = networkManager;
-            _eventBus = eventBus;
             _networkServiceFactory = networkServiceFactory;
             _singlePlayerTransport = singlePlayerTransport;
 
@@ -82,6 +78,7 @@ namespace Infrastructure.Networking
 
             SwitchTransport(networkingMode);
 
+            NetworkingMode = networkingMode;
             NetworkService = _networkServiceFactory.Create(networkingMode);
         }
 

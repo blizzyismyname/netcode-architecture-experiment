@@ -1,19 +1,32 @@
-using Infrastructure.Events;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine;
+using VContainer.Unity;
 
 namespace Infrastructure.GameServices
 {
-    public class UiController
+    public class UiController : IInitializable
     {
-        private readonly UiEventBus _eventBus;
+        private readonly CursorController _cursorController;
+        private readonly UiInput _uiInput;
 
         private readonly Dictionary<string, IUiWindow> _openedWindows = new(16);
 
-        public UiController(UiEventBus uiEventBus)
+        private IUiWindow _focusedWindow;
+
+        public UiController(CursorController cursorController, UiInput uiInput)
         {
-            _eventBus = uiEventBus;
+            _cursorController = cursorController;
+            _uiInput = uiInput;
+        }
+
+        public void Initialize()
+        {
+            RegisterHandlers();
+        }
+
+        private void RegisterHandlers()
+        {
+            _uiInput.OnEscPressed += HandleOnEscapePressed;
         }
 
         public void ShowUi(IUiWindow uiWindow)
@@ -30,7 +43,7 @@ namespace Infrastructure.GameServices
 
         public void ToggleUi(IUiWindow uiWindow)
         {
-            Console.LogInfo($"Tggling ui window with id: {uiWindow.Id}");
+            Console.LogInfo($"Toggling ui window with id: {uiWindow.Id}");
 
             uiWindow.Toggle();
 
@@ -51,28 +64,26 @@ namespace Infrastructure.GameServices
             UpdateCursor();
         }
 
+        private void HandleOnEscapePressed()
+        {
+            _focusedWindow?.HandleOnEscapePressed();
+        }
+
+        public void SetFocusedWindow(IUiWindow uiWindow)
+        {
+            Console.LogInfo($"Setting focused window with id: {uiWindow.Id}");
+            
+            _focusedWindow = uiWindow;
+        }
+
         private void UpdateCursor()
         {
-            bool lastState = Cursor.lockState == CursorLockMode.Locked;
-            bool currentState = _openedWindows.Values.Any(x => x.RequiresCursor);
+            bool shouldLock = !_openedWindows.Values.Any(x => x.RequiresCursor);
 
-            if (lastState != currentState)
-                return;
-
-            if (currentState)
-            {
-                Cursor.lockState = CursorLockMode.None;
-                _eventBus.Publish(new CursorUnlockedEvent());
-
-                Console.LogInfo("Unlocking cursor");
-            }
+            if (shouldLock)
+                _cursorController.LockCursor();
             else
-            {
-                Cursor.lockState = CursorLockMode.Locked;
-                _eventBus.Publish(new CursorLockedEvent());
-
-                Console.LogInfo("Locking cursor");
-            }
+                _cursorController.UnlockCursor();
         }
     }
 }

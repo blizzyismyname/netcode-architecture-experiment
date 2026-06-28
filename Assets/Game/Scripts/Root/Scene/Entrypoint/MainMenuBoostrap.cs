@@ -1,5 +1,7 @@
 using Game.Factories;
+using Game.Presenters;
 using Game.Systems;
+using Game.Ui;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -10,7 +12,7 @@ namespace Root.Scene.Entrypoint
     public class MainMenuBootstrap : SceneBootstrap
     {
         [SerializeField] private Transform _uiParent;
-        [SerializeField] private UiPrefabsConfig _config;
+        [SerializeField] private UiPrefabsConfig _uiPrefabsConfig;
 
         protected override void Awake()
         {
@@ -19,7 +21,7 @@ namespace Root.Scene.Entrypoint
             var sceneContainer = SetupSceneContainer(_container);
             var sceneContext = SetupSceneContext(sceneContainer);
 
-            InstantiateUi(sceneContainer);
+            SetupUi(sceneContainer);
         }
 
         protected override IScopedObjectResolver SetupSceneContainer(IObjectResolver projectContainer)
@@ -35,10 +37,34 @@ namespace Root.Scene.Entrypoint
             builder.RegisterEntryPoint<GameStarter>(Lifetime.Singleton).AsSelf();
         }
 
-        private void InstantiateUi(IScopedObjectResolver container)
+        private void SetupUi(IScopedObjectResolver container)
         {
-            var settingsMenu = new SettingsMenuFactory(container, _config.SettingsMenuPrefab).Create(_uiParent);
-            new MainMenuFactory(container, _config.MainMenuPrefab).Create(_uiParent, settingsMenu);
+            var settingsMenu = new UiFactory<SettingsMenuUi>(container).Create(_uiParent, _uiPrefabsConfig.SettingsMenuPrefab, "SettingsMenuUi");
+            var mainMenu = new UiFactory<MainMenuUi>(container).Create(_uiParent, _uiPrefabsConfig.MainMenuPrefab, "MainMenuUi");
+            
+            var settingsPresenter = CreateSystem<SettingsMenuPresenter>("SettingsMenuPresenter");
+            container.Inject(settingsPresenter);
+            settingsPresenter.Construct(settingsMenu);
+            settingsPresenter.Initialize();
+    
+            var mainMenuPresenter = CreateSystem<MainMenuPresenter>("MainMenuPresenter");
+            container.Inject(mainMenuPresenter);
+            mainMenuPresenter.Construct(mainMenu);
+            mainMenuPresenter.Initialize();
+    
+            var coordinator = CreateSystem<MainMenuPresenterCoordinator>("MainMenuCoordinator");
+            coordinator.Construct(mainMenuPresenter, settingsPresenter);
+            coordinator.Initialize();
+            
+            mainMenuPresenter.ShowUi();
+            mainMenuPresenter.SetFocused();
+        }
+
+        private T CreateSystem<T>(string name) where T : MonoBehaviour
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(_systemsParent);
+            return go.AddComponent<T>();
         }
     }
 }

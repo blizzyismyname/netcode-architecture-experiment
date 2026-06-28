@@ -1,28 +1,21 @@
-using Game.Systems;
-using Unity.Netcode.Transports.UTP;
+using System;
 using UnityEngine.UIElements;
-using VContainer;
 
 namespace Game.Ui
 {
     public class MainMenuUi : UiWindow
     {
-        [Inject] private UnityTransport _unityTransport;
-        [Inject] private GameStarter _gameStarter;
+        public event Action OnStartHostClick;
+        public event Action OnConnectButtonClick;
+        public event Action OnStartSingleplayerClick;
+        public event Action OnSettingsButtonClick;
 
-        private UiWindow _settingsMenu;
-
-        private TextField _ipField;
-        private TextField _portField;
+        public TextField IpField { get; private set; }
+        public TextField PortField { get; private set; }
         private Button _startHostButton;
         private Button _connectButton;
         private Button _startSinglePlayerButton;
         private Button _settingsButton;
-
-        public void Construct(UiWindow settingsMenu)
-        {
-            _settingsMenu = settingsMenu;
-        }
 
         public override void Initialize()
         {
@@ -34,8 +27,8 @@ namespace Game.Ui
 
         private void RegisterVisualElements()
         {
-            _ipField = _root.Q<TextField>("IpField");
-            _portField = _root.Q<TextField>("PortField");
+            IpField = _root.Q<TextField>("IpField");
+            PortField = _root.Q<TextField>("PortField");
 
             _startHostButton = _root.Q<Button>("StartHost");
             _connectButton = _root.Q<Button>("Connect");
@@ -53,33 +46,28 @@ namespace Game.Ui
 
         private void HandleStartHostClick()
         {
-            _unityTransport.ConnectionData.Address = _ipField.text;
-            _unityTransport.ConnectionData.Port = ushort.Parse(_portField.text);
-            _gameStarter.StartAsHost();
+            OnStartHostClick?.Invoke();
         }
 
         private void HandleStartClientClick()
         {
-            _unityTransport.ConnectionData.Address = _ipField.text;
-            _unityTransport.ConnectionData.Port = ushort.Parse(_portField.text);
-            _gameStarter.StartAsClient();
+            OnConnectButtonClick?.Invoke();
         }
 
         private void HandleStartSinglePlayerClick()
         {
-            _gameStarter.StartAsSingleplayer();
+            OnStartSingleplayerClick?.Invoke();
         }
 
         private void HandleSettingsClick()
         {
-            _settingsMenu.RequestShow();
+            OnSettingsButtonClick?.Invoke();
         }
 
         protected override void OnDestroy()
         {
-            UnregisterHandlers();
-
             base.OnDestroy();
+            UnregisterHandlers();
         }
 
         private void UnregisterHandlers()

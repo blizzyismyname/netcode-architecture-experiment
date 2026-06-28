@@ -8,7 +8,7 @@ namespace Root.Scene.Entrypoint
     {
         [Inject] protected IObjectResolver _container;
 
-        [SerializeField] private Transform _systemsParent;
+        [SerializeField] protected Transform _systemsParent;
 
         protected virtual void Awake()
         {

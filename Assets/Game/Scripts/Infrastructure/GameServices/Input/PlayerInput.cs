@@ -45,6 +45,8 @@ namespace Infrastructure.GameServices
 
         public void Enable()
         {
+            Console.LogInfo("Enabling player input");
+            
             _inputActions.Player.Enable();
         }
 
@@ -59,6 +61,8 @@ namespace Infrastructure.GameServices
 
         private void HandleMoveInputPerformed(InputAction.CallbackContext ctx)
         {
+            Console.LogTrace($"Move performed {ctx.ReadValue<Vector2>()}");
+            
             MoveInput = ctx.ReadValue<Vector2>();
         }
         private void HandleMoveInputCanceled(InputAction.CallbackContext _)
@@ -95,6 +99,8 @@ namespace Infrastructure.GameServices
 
         public void Disable()
         {
+            Console.LogInfo("Disabling player input");
+            
             _inputActions.Player.Disable();
         }
 

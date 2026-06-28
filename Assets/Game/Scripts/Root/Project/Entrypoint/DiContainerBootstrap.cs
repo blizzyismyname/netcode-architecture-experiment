@@ -53,6 +53,7 @@ namespace Root.Project.Entrypoint
         {
             builder.Register<UiEventBus>(Lifetime.Singleton).AsSelf();
 
+            builder.RegisterEntryPoint<CursorController>(Lifetime.Singleton).AsSelf();
             builder.RegisterEntryPoint<UiController>(Lifetime.Singleton).AsSelf();
         }
 

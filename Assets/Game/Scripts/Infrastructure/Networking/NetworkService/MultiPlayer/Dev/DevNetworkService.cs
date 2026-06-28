@@ -51,7 +51,7 @@ namespace Infrastructure.Networking
 
         public void KickMember(ulong netcodeId)
         {
-            throw new System.NotImplementedException();
+            
         }
 
         public void Shutdown()

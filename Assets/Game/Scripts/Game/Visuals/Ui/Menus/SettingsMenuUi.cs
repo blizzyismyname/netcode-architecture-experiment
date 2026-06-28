@@ -1,9 +1,12 @@
+using System;
 using UnityEngine.UIElements;
 
 namespace Game.Ui
 {
     public class SettingsMenuUi : UiWindow
     {
+        public event Action OnBackButtonClick;
+        
         private Button _backButton;
 
         public override void Initialize()
@@ -26,14 +29,13 @@ namespace Game.Ui
 
         private void HandleBackButtonClick()
         {
-            RequestHide();
+            OnBackButtonClick?.Invoke();
         }
 
         protected override void OnDestroy()
         {
-            UnregisterHandlers();
-
             base.OnDestroy();
+            UnregisterHandlers();
         }
 
         private void UnregisterHandlers()

@@ -1,19 +1,23 @@
-using UnityEngine;
+using System;
 using UnityEngine.UIElements;
 
 namespace Game.Ui
 {
     public class EscapeMenuUi : UiWindow
     {
+        public event Action OnResumeButtonClick;
+        public event Action OnSettingsButtonClick;
+        public event Action OnExitGameButtonClick;
+        
         private Button _resumeButton;
         private Button _settingsButton;
         private Button _exitGameButton;
 
         public override void Initialize()
         {
-            var root = _document.rootVisualElement;
+            _root = _document.rootVisualElement;
 
-            RegisterVisualElements(root);
+            RegisterVisualElements(_root);
             RegisterHandlers();
         }
 
@@ -27,23 +31,36 @@ namespace Game.Ui
         private void RegisterHandlers()
         {
             _resumeButton.clicked += HandleResumeButtonClick;
+            _settingsButton.clicked +=  HandleSettingsButtonClick;
+            _exitGameButton.clicked += HandleExitGameButtonClick;
         }
 
         private void HandleResumeButtonClick()
         {
-            RequestHide();
+            OnResumeButtonClick?.Invoke();
+        }
+
+        private void HandleSettingsButtonClick()
+        {
+            OnSettingsButtonClick?.Invoke();
+        }
+
+        private void HandleExitGameButtonClick()
+        {
+            OnExitGameButtonClick?.Invoke();
         }
 
         protected override void OnDestroy()
         {
-            UnregisterHandlers();
-
             base.OnDestroy();
+            UnregisterHandlers();
         }
 
         private void UnregisterHandlers()
         {
             _resumeButton.clicked -= HandleResumeButtonClick;
+            _settingsButton.clicked -=  HandleSettingsButtonClick;
+            _exitGameButton.clicked -= HandleExitGameButtonClick;
         }
     }
 }

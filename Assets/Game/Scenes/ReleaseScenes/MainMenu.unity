@@ -228,7 +228,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Systems.MainMenuBootstrap
   _systemsParent: {fileID: 1205074637}
   _uiParent: {fileID: 786414752}
-  _config: {fileID: 11400000, guid: 8136c3859e4d75544afc51a8460ec6f6, type: 2}
+  _uiPrefabsConfig: {fileID: 11400000, guid: 8136c3859e4d75544afc51a8460ec6f6, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

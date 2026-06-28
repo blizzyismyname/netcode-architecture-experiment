@@ -1,31 +1,29 @@
+﻿using Game.Ui;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
-using Game.Ui;
 
 namespace Game.Factories
 {
-    public class SettingsMenuFactory
+    public class UiFactory<T> where T : UiWindow
     {
         private readonly IObjectResolver _container;
-        private readonly GameObject _prefab;
 
-        public SettingsMenuFactory(IObjectResolver container, GameObject prefab)
+        public UiFactory(IObjectResolver container)
         {
             _container = container;
-            _prefab = prefab;
         }
 
-        public UiWindow Create(Transform parent)
+        public T Create(Transform parent, GameObject prefab, string instanceName)
         {
-            var instance = _container.Instantiate(_prefab, parent);
+            var instance = _container.Instantiate(prefab, parent);
 
-            instance.name = "SettingsMenu";
+            instance.name = instanceName;
 
-            if (instance.TryGetComponent(out UiWindow component))
+            if (instance.TryGetComponent(out T component))
             {
                 component.Initialize();
-                component.RequestHide();
+                component.Hide();
 
                 return component;
             }

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using VContainer;
 
@@ -10,6 +11,11 @@ namespace Root.Scene
         public void Contruct(IScopedObjectResolver container)
         {
             _container = container;
+        }
+
+        private void OnDestroy()
+        {
+            _container.Dispose();
         }
     }
 }

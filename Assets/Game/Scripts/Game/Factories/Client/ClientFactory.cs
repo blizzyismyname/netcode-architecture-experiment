@@ -4,6 +4,7 @@ using VContainer.Unity;
 
 namespace Game.Factories
 {
+    //TODO: remove unused class
     public abstract class ClientFactory<T> where T : class
     {
         protected readonly IObjectResolver _container;

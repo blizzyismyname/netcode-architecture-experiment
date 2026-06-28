@@ -9,5 +9,6 @@ namespace Game.Factories
         [field: SerializeField] public GameObject MainMenuPrefab { get; private set; }
         [field: SerializeField] public GameObject SettingsMenuPrefab { get; private set; }
         [field: SerializeField] public GameObject EscapeMenuPrefab { get; private set; }
+        [field: SerializeField] public GameObject PlaceholderPrefab { get; private set; }
     }
 }
