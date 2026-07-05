@@ -1,11 +1,11 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <Style src="project://database/Assets/background.uss?fileID=7433441132597879392&amp;guid=c1e945ad534173c41b391f87ea704944&amp;type=3#background"/>
+    <Style src="project://database/Assets/Game/Visuals/Ui/background.uss?fileID=7433441132597879392&amp;guid=c1e945ad534173c41b391f87ea704944&amp;type=3#background"/>
     <ui:VisualElement name="" focusable="false" style="flex-grow: 1; width: 15%; justify-content: flex-start; align-self: flex-start; left: auto; -unity-text-generator: standard; margin-left: 2%;">
         <ui:VisualElement name="" style="flex-grow: 1;"/>
         <ui:VisualElement name="" style="flex-grow: 1; align-items: stretch; justify-content: flex-start;">
             <ui:VisualElement name="" style="flex-grow: 0; width: auto; height: auto; justify-content: flex-start; align-content: auto;">
-                <ui:TextField label="" placeholder-text="IP" password="false" hide-placeholder-on-focus="true" name="IpField" max-length="15"/>
-                <ui:TextField label="" placeholder-text="Port" password="false" hide-placeholder-on-focus="true" name="PortField" max-length="5" enabled="true"/>
+                <ui:TextField label="" placeholder-text="IP" password="false" hide-placeholder-on-focus="true" name="IpField" max-length="15" value="127.0.0.1"/>
+                <ui:TextField label="" placeholder-text="Port" password="false" hide-placeholder-on-focus="true" name="PortField" max-length="5" enabled="true" value="7777"/>
             </ui:VisualElement>
             <ui:VisualElement name="" style="flex-grow: 0; height: auto;">
                 <ui:VisualElement style="flex-grow: 0; flex-direction: row; align-items: stretch; justify-content: space-evenly; align-self: auto; align-content: auto; height: auto; flex-basis: auto; flex-shrink: 1;">

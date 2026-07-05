@@ -3,11 +3,16 @@ using Game.Ui;
 
 namespace Game.Presenters
 {
-    public class EscapeMenuPresenter : Presenter<EscapeMenuUi>
+    public sealed class EscapeMenuPresenter : Presenter<EscapeMenuUi>
     {
         public event Action OnResumeButtonClick;
         public event Action OnSettingsButtonClick;
 
+        public void Construct(EscapeMenuUi uiWindow)
+        {
+            _uiWindow = uiWindow;
+        }
+        
         #region HandlersAndRegistration
         
         protected override void RegisterHandlers()
@@ -34,7 +39,7 @@ namespace Game.Presenters
             //TODO: complete method
         }
 
-        private void UnregisterHandlers()
+        protected override void UnregisterHandlers()
         {
             base.UnregisterHandlers();
             
@@ -44,10 +49,5 @@ namespace Game.Presenters
         }
 
         #endregion
-
-        private void OnDestroy()
-        {
-            UnregisterHandlers();
-        }
     }
 }

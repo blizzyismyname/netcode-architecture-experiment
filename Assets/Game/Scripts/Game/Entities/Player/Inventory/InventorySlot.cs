@@ -12,7 +12,7 @@ namespace Game.Entities
 
         public void AddItems(InventoryItem item, int amount)
         {
-            if (CanAddItems(item, amount))
+            if (!CanAddItems(item, amount))
                 return;
 
             ContainingItem = item;

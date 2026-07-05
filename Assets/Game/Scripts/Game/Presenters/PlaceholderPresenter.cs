@@ -2,5 +2,11 @@
 
 namespace Game.Presenters
 {
-    public class PlaceholderPresenter : Presenter<PlaceholderUi> { }
+    public sealed class PlaceholderPresenter : Presenter<PlaceholderUi>
+    {
+        public void Construct(PlaceholderUi uiWindow)
+        {
+            _uiWindow = uiWindow;
+        }
+    }
 }

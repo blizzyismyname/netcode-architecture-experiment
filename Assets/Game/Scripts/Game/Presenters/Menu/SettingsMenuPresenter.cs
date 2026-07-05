@@ -3,10 +3,15 @@ using Game.Ui;
 
 namespace Game.Presenters
 {
-    public class SettingsMenuPresenter : Presenter<SettingsMenuUi>
+    public sealed class SettingsMenuPresenter : Presenter<SettingsMenuUi>
     {
         public event Action OnBackButtonClick;
 
+        public void Construct(SettingsMenuUi uiWindow)
+        {
+            _uiWindow = uiWindow;
+        }
+        
         #region HandlersAndRegistration
         
         protected override void RegisterHandlers()

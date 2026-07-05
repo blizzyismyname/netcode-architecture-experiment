@@ -33,7 +33,7 @@ namespace Root.Scene.Entrypoint
 
             var component = sceneContext.AddComponent<SceneContext>();
 
-            component.Contruct(sceneContainer);
+            component.Construct(sceneContainer);
 
             return component;
         }

@@ -11,12 +11,12 @@ namespace Game.Items
         [field: SerializeField] public Sprite InventorySprite { get; private set; }
         [field: SerializeField] public GameObject HoldablePrefab { get; private set; }
 
-        public InventoryItem(InventoryItemId id, int maxStack, string description, Sprite invetorySprite, GameObject holdablePrefab)
+        public InventoryItem(InventoryItemId id, int maxStack, string description, Sprite inventorySprite, GameObject holdablePrefab)
         {
             Id = id;
             MaxStack = maxStack;
             Description = description;
-            InventorySprite = invetorySprite;
+            InventorySprite = inventorySprite;
             HoldablePrefab = holdablePrefab;
         }
     }

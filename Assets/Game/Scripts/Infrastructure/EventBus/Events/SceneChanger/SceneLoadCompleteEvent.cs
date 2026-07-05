@@ -1,6 +1,6 @@
 using UnityEngine.SceneManagement;
 
-namespace Infrastructure.Events
+namespace Infrastructure.EventBus
 {
     public readonly struct SceneLoadCompleteEvent
     {

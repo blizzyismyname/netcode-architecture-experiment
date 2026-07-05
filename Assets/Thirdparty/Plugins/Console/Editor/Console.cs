@@ -42,7 +42,7 @@ namespace CNL
         }
 
         [Conditional("UNITY_EDITOR")]
-        public static void LogInfo(string message,
+        public static void Log(string message,
                                [CallerFilePath] string file = "",
                                [CallerLineNumber] int line = 0,
                                [CallerMemberName] string member = "")
@@ -51,7 +51,7 @@ namespace CNL
         }
 
         [Conditional("UNITY_EDITOR")]
-        public static void LogInfo(object message,
+        public static void Log(object message,
                                [CallerFilePath] string file = "",
                                [CallerLineNumber] int line = 0,
                                [CallerMemberName] string member = "")

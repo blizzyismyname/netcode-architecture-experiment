@@ -1,4 +1,4 @@
-﻿using Infrastructure.Events;
+﻿using Infrastructure.EventBus;
 using UnityEngine;
 
 namespace Infrastructure.GameServices
@@ -21,7 +21,7 @@ namespace Infrastructure.GameServices
 
             Cursor.lockState = CursorLockMode.None;
 
-            Console.LogInfo("Unlocking cursor");
+            Console.Log("Unlocking cursor");
             _uiEventBus.Publish(new CursorUnlockedEvent());
         }
 
@@ -32,7 +32,7 @@ namespace Infrastructure.GameServices
 
             Cursor.lockState = CursorLockMode.Locked;
 
-            Console.LogInfo("Locking cursor");
+            Console.Log("Locking cursor");
             _uiEventBus.Publish(new CursorLockedEvent());
         }
 
@@ -42,12 +42,12 @@ namespace Infrastructure.GameServices
 
             if (CursorLocked)
             {
-                Console.LogInfo("Locking cursor");
+                Console.Log("Locking cursor");
                 _uiEventBus.Publish(new CursorLockedEvent());
             }
             else
             {
-                Console.LogInfo("Unlocking cursor");
+                Console.Log("Unlocking cursor");
                 _uiEventBus.Publish(new CursorUnlockedEvent());
             }
         }

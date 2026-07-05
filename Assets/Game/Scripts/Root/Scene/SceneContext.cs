@@ -8,7 +8,7 @@ namespace Root.Scene
     {
         public IScopedObjectResolver _container { get; private set; }
 
-        public void Contruct(IScopedObjectResolver container)
+        public void Construct(IScopedObjectResolver container)
         {
             _container = container;
         }

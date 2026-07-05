@@ -2,6 +2,6 @@ namespace Infrastructure.GameServices
 {
     public struct SettingsSnapshot
     {
-        public float PlayerCameraSensetivity;
+        public float PlayerCameraSensitivity;
     }
 }

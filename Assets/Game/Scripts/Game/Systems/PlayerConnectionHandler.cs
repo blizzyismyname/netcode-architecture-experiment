@@ -1,27 +1,26 @@
 using Game.Factories;
-using Infrastructure.Events;
+using Infrastructure.EventBus;
 using Unity.Netcode;
-using VContainer.Unity;
+using UnityEngine;
+using VContainer;
 
 namespace Game.Systems
 {
-    public class PlayerConnectionHandler : IInitializable
+    public class PlayerConnectionHandler : MonoBehaviour
     {
-        private readonly NetworkEventBus _networkEventBus;
-        private readonly NetworkManager _networkManager;
-        private readonly NetworkPrefabsConfig _networkPrefabsConfig;
+        [Inject] private NetworkEventBus _networkEventBus;
+        [Inject] private NetworkManager _networkManager;
+        private NetworkPrefabsConfig _networkPrefabsConfig;
 
-        public PlayerConnectionHandler(NetworkEventBus networkEventBus, NetworkManager networkManager, NetworkPrefabsConfig networkPrefabsConfig)
+        public void Construct(NetworkPrefabsConfig networkPrefabsConfig)
         {
-            _networkEventBus = networkEventBus;
-            _networkManager = networkManager;
             _networkPrefabsConfig = networkPrefabsConfig;
         }
 
         public void Initialize()
         {
             if (!_networkManager.IsServer) return;
-
+            
             _networkEventBus.Subscribe<MemberConnectedEvent>(HandleMemberConnectedEvent);
         }
 

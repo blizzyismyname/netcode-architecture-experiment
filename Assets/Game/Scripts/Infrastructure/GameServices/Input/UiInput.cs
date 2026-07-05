@@ -33,8 +33,6 @@ namespace Infrastructure.GameServices
 
         public void OnEscStartedHandler(InputAction.CallbackContext _)
         {
-            Console.LogTrace("OnEscStartedHandler");
-            
             OnEscPressed?.Invoke();
         }
 

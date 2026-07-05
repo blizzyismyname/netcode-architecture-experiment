@@ -43,7 +43,7 @@ namespace StateMachine
                 return (_currentStateRealization, State);
 
             var nextState = State;
-            var nextStateRelization = _currentStateRealization;
+            var nextStateRealization = _currentStateRealization;
             int priority = int.MinValue;
 
             foreach (var transition in _transitions)
@@ -57,12 +57,12 @@ namespace StateMachine
                 if (_states.TryGetValue(transition.To, out var state) && transition.Priority > priority)
                 {
                     nextState = transition.To;
-                    nextStateRelization = state;
+                    nextStateRealization = state;
                     priority = transition.Priority;
                 }
             }
 
-            return (nextStateRelization, nextState);
+            return (nextStateRealization, nextState);
         }
 
         private void TransitionTo(IState stateRealization, States state)

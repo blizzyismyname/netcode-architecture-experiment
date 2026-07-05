@@ -1,4 +1,4 @@
-using Infrastructure.Events;
+using Infrastructure.EventBus;
 using Infrastructure.GameServices;
 using Infrastructure.Networking;
 using Netcode.Transports.Facepunch;
@@ -59,7 +59,7 @@ namespace Root.Project.Entrypoint
 
         private void RegisterNetworkLayer(IContainerBuilder builder)
         {
-            var networkManagerInstatiated = InstantiateNetworkManager(
+            var networkManagerInstantiated = InstantiateNetworkManager(
                 out NetworkManager networkManager,
                 out SinglePlayerTransport singlePlayerTransport,
 #if DEVELOPMENT_BUILD || UNITY_EDITOR || NON_STEAM_BUILD
@@ -69,7 +69,7 @@ namespace Root.Project.Entrypoint
 #endif
             );
 
-            if (!networkManagerInstatiated)
+            if (!networkManagerInstantiated)
             {
                 Console.LogError("Could not instantiate network manager correctly, skipping network layer registration.");
                 return;
@@ -116,22 +116,22 @@ namespace Root.Project.Entrypoint
 
                 if (!instance.TryGetComponent<NetworkManager>(out var networkManagerComponent))
                 {
-                    Console.LogInfo($"NetworkManager prefab does not contain NetworkManager component");
+                    Console.Log($"NetworkManager prefab does not contain NetworkManager component");
                     return false;
                 }
                 if (!instance.TryGetComponent<SinglePlayerTransport>(out var singlePlayerTransportComponent))
                 {
-                    Console.LogInfo($"NetworkManager prefab does not contain SinglePlayerTransport component");
+                    Console.Log($"NetworkManager prefab does not contain SinglePlayerTransport component");
                     return false;
                 }
                 if (!instance.TryGetComponent<UnityTransport>(out var unityTransportComponent))
                 {
-                    Console.LogInfo($"NetworkManager prefab does not contain UnityTransport component");
+                    Console.Log($"NetworkManager prefab does not contain UnityTransport component");
                     return false;
                 }
                 if (!instance.TryGetComponent<FacepunchTransport>(out var facepunchTransportComponent))
                 {
-                    Console.LogInfo($"NetworkManager prefab does not contain FacepunchTransport component");
+                    Console.Log($"NetworkManager prefab does not contain FacepunchTransport component");
                     return false;
                 }
 
@@ -143,7 +143,7 @@ namespace Root.Project.Entrypoint
                 facepunchTransport = facepunchTransportComponent;
 #endif
 
-                Console.LogInfo($"NetworkManager initialized: {NetworkManager.Singleton != null}");
+                Console.Log($"NetworkManager initialized: {NetworkManager.Singleton != null}");
 
                 return true;
             }

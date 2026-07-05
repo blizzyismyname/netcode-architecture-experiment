@@ -2,7 +2,7 @@
 
 namespace Game.Presenters
 {
-    public class GamePresenterCoordinator : MonoBehaviour
+    public sealed class GamePresenterCoordinator : MonoBehaviour
     {
         private EscapeMenuPresenter _escapeMenuPresenter;
         private SettingsMenuPresenter _settingsMenuPresenter;
@@ -73,18 +73,18 @@ namespace Game.Presenters
         {
             if (_placeholderPresenter != null)
             {
-                _placeholderPresenter.OnEscape += HandlePlaceholderOnEscape;
+                _placeholderPresenter.OnEscape -= HandlePlaceholderOnEscape;
             }
             if (_escapeMenuPresenter != null)
             {
-                _escapeMenuPresenter.OnEscape += HandleEscapeMenuExit;
-                _escapeMenuPresenter.OnResumeButtonClick += HandleEscapeMenuExit;
-                _escapeMenuPresenter.OnSettingsButtonClick += HandleSettingsButtonClick;
+                _escapeMenuPresenter.OnEscape -= HandleEscapeMenuExit;
+                _escapeMenuPresenter.OnResumeButtonClick -= HandleEscapeMenuExit;
+                _escapeMenuPresenter.OnSettingsButtonClick -= HandleSettingsButtonClick;
             }
             if (_settingsMenuPresenter != null)
             {
-                _settingsMenuPresenter.OnBackButtonClick += HandleSettingsMenuExit;
-                _settingsMenuPresenter.OnEscape += HandleSettingsMenuExit;
+                _settingsMenuPresenter.OnBackButtonClick -= HandleSettingsMenuExit;
+                _settingsMenuPresenter.OnEscape -= HandleSettingsMenuExit;
             }
         }
 

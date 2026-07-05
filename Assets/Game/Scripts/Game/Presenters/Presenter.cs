@@ -14,11 +14,6 @@ namespace Game.Presenters
         [Inject] protected UiController _uiController;
         
         protected T _uiWindow;
-        
-        public void Construct(T uiWindow)
-        {
-            _uiWindow = uiWindow;
-        }
 
         public virtual void Initialize()
         {
@@ -68,7 +63,7 @@ namespace Game.Presenters
 
         protected virtual void UnregisterHandlers()
         {
-            if (_uiController == null)
+            if (_uiWindow == null)
                 return;
             
             _uiWindow.OnEscape -= HandleEscape;

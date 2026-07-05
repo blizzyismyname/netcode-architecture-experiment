@@ -15,11 +15,11 @@ namespace Game.Entities
         public PlayerCrouchState(
             PlayerLocomotion playerLocomotion,
             PlayerColliderAdjuster playerColliderAdjuster,
-            SurfaceChecker ceilinghecker,
+            SurfaceChecker ceilingChecker,
             PlayerConfig config)
         {
             _locomotion = playerLocomotion;
-            _ceilingChecker = ceilinghecker;
+            _ceilingChecker = ceilingChecker;
             _playerConfig = config;
             _playerColliderAdjuster = playerColliderAdjuster;
         }

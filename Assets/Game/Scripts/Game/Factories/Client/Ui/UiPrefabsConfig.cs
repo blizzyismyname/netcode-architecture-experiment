@@ -1,4 +1,3 @@
-using Game.Ui;
 using UnityEngine;
 
 namespace Game.Factories
@@ -10,5 +9,6 @@ namespace Game.Factories
         [field: SerializeField] public GameObject SettingsMenuPrefab { get; private set; }
         [field: SerializeField] public GameObject EscapeMenuPrefab { get; private set; }
         [field: SerializeField] public GameObject PlaceholderPrefab { get; private set; }
+        [field: SerializeField] public GameObject MainHUDPrefab { get; private set; }
     }
 }

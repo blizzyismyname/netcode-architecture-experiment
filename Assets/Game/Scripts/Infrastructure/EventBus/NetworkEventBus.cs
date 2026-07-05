@@ -1,4 +1,4 @@
-namespace Infrastructure.Events
+namespace Infrastructure.EventBus
 {
     public class NetworkEventBus : EventBusBase { }
 }

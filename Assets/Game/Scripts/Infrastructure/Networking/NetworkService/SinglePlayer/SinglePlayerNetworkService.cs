@@ -1,5 +1,6 @@
+using System;
 using Cysharp.Threading.Tasks;
-using Infrastructure.Events;
+using Infrastructure.EventBus;
 using VContainer.Unity;
 
 namespace Infrastructure.Networking
@@ -22,7 +23,9 @@ namespace Infrastructure.Networking
 
         public UniTaskVoid StartHostAsync()
         {
-            Utils.Result result = _gameNetworkManager.StartHost();
+            var placeholderConnectionData = BitConverter.GetBytes(0ul);
+
+            Utils.Result result = _gameNetworkManager.StartHost(placeholderConnectionData);
 
             if (result.Failed)
             {
@@ -37,20 +40,19 @@ namespace Infrastructure.Networking
 
         public UniTaskVoid StartClientAsync()
         {
-            Console.LogWarning("Client is not supported in singleplayer");
+            Console.LogWarning("Client start request ignored: multiplayer features are disabled in single-player mode.");
             return new UniTaskVoid();
         }
 
         public void KickMember(ulong netcodeId)
         {
-            _gameNetworkManager.KickMember(netcodeId);
+            Console.LogWarning($"Kick request for member (Netcode ID: {netcodeId}) ignored: multiplayer features are disabled in single-player mode.");
         }
 
         public void Shutdown()
         {
             ShutdownHost();
             _networkEventBus.Publish(new ShutdownEvent());
-            return;
         }
 
         private void ShutdownHost()
@@ -74,14 +76,14 @@ namespace Infrastructure.Networking
 
         public ulong GetNetcodeId(ulong steamId)
         {
-            Console.LogWarning("SteamIds are not supported in singleplayer mode");
-            return default(ulong);
+            Console.LogWarning($"Attempted to resolve Netcode ID for Steam ID {steamId}, but Steam integration is disabled in the current environment. Falling back to default ID (0).");
+            return 0;
         }
 
         public ulong GetSteamId(ulong netcodeId)
         {
-            Console.LogWarning("SteamIds are not supported in singleplayer mode");
-            return default(ulong);
+            Console.LogWarning($"Attempted to resolve Steam ID for Netcode ID {netcodeId}, but Steam integration is disabled in the current environment. Falling back to default ID (0).");
+            return 0;
         }
 
         public void Dispose()

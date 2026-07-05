@@ -1,4 +1,4 @@
-using Infrastructure.Events;
+using Infrastructure.EventBus;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -23,7 +23,7 @@ namespace Infrastructure.GameServices
 
         public void ChangeScene(string sceneName)
         {
-            Console.LogInfo($"Changing scene to '{sceneName}'");
+            Console.Log($"Changing scene to '{sceneName}'");
             
             _networkManager.SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
         }
@@ -41,7 +41,7 @@ namespace Infrastructure.GameServices
 
         private void OnLoadCompleteHandler(ulong clientId, string sceneName, LoadSceneMode loadSceneMode)
         {
-            Console.LogInfo($"Scene '{sceneName}' has been loaded");
+            Console.Log($"Scene '{sceneName}' has been loaded");
             
             _sceneChangerEventBus.Publish(new SceneLoadCompleteEvent(clientId, sceneName, loadSceneMode));
         }

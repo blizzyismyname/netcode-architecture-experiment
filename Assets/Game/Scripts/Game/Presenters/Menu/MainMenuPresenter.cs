@@ -6,12 +6,17 @@ using VContainer;
 
 namespace Game.Presenters
 {
-    public class MainMenuPresenter : Presenter<MainMenuUi>
+    public sealed class MainMenuPresenter : Presenter<MainMenuUi>
     {
         [Inject] private UnityTransport _transport;
         [Inject] private GameStarter _gameStarter;
         
         public event Action OnSettingsButtonClick;
+        
+        public void Construct(MainMenuUi uiWindow)
+        {
+            _uiWindow = uiWindow;
+        }
         
         #region HandlersAndRegistration
         

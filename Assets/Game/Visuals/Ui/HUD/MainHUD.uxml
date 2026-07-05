@@ -1,0 +1,23 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement style="flex-grow: 1; flex-direction: column; flex-wrap: nowrap;">
+        <ui:VisualElement style="flex-grow: 1; position: absolute; width: 100%; height: 100%; top: auto; left: auto;">
+            <ui:Image source="project://database/Resources/unity_builtin_extra?fileID=10912&amp;guid=0000000000000000f000000000000000&amp;type=0#Knob" style="flex-grow: 0; width: 25px; height: 25px; margin-top: auto; margin-bottom: auto; margin-right: auto; margin-left: auto;"/>
+        </ui:VisualElement>
+        <ui:VisualElement style="flex-grow: 1; position: absolute; top: auto; left: auto; right: auto; bottom: auto; height: 100%; width: 100%; flex-direction: row;">
+            <ui:VisualElement style="flex-grow: 0; width: 50%; flex-shrink: 0;">
+                <ui:VisualElement style="flex-grow: 0; flex-shrink: 0; height: 50%;"/>
+                <ui:VisualElement style="flex-grow: 0; height: 50%; flex-shrink: 0;">
+                    <ui:VisualElement style="flex-grow: 1;">
+                        <ui:VisualElement style="flex-grow: 1;"/>
+                        <ui:VisualElement style="flex-grow: 1;">
+                            <ui:VisualElement style="flex-grow: 1; flex-direction: column; width: 33%;">
+                                <ui:ProgressBar value="22" title="" name="HealthBar" style="margin-top: auto; margin-bottom: 10px;"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="VisualElement" style="flex-grow: 0; flex-direction: column; width: 50%; flex-shrink: 0;"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

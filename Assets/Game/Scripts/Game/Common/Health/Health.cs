@@ -6,9 +6,16 @@ namespace Game.Common
 {
     public class Health : NetworkBehaviour
     {
+        /// <summary>
+        /// Represents the method that handles the health change event.
+        /// </summary>
+        /// <param name="oldHealth">The health value before the change.</param>
+        /// <param name="newHealth">The health value after the change.</param>
+        public delegate void HealthChangeHandler(int oldHealth, int newHealth);
+        
         public readonly int MaxHealth;
 
-        public event Action<int, int> OnHealthChange;
+        public event HealthChangeHandler OnHealthChange;
         public event Action OnDeath;
 
         private NetworkVariable<int> _maxHealth = new NetworkVariable<int>(writePerm: NetworkVariableWritePermission.Server);

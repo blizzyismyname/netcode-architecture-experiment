@@ -2,7 +2,7 @@
 
 namespace Game.Presenters
 {
-    public class MainMenuPresenterCoordinator : MonoBehaviour
+    public sealed class MainMenuPresenterCoordinator : MonoBehaviour
     {
         private MainMenuPresenter _mainMenuPresenter;
         private SettingsMenuPresenter _settingsMenuPresenter;

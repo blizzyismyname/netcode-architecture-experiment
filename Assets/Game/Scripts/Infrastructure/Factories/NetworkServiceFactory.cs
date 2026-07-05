@@ -1,4 +1,4 @@
-using Infrastructure.Events;
+using Infrastructure.EventBus;
 using Unity.Netcode;
 using VContainer;
 
@@ -36,6 +36,7 @@ namespace Infrastructure.Networking
             var networkManager = _container.Resolve<NetworkManager>();
 
             var singleplayerGameNetworkManager = new SinglePlayerGameNetworkManager(networkManager);
+            singleplayerGameNetworkManager.Initialize();
 
             return new SinglePlayerNetworkService(networkBus, singleplayerGameNetworkManager);
         }
@@ -49,7 +50,9 @@ namespace Infrastructure.Networking
             var gameNetworkService = new DevGameNetworkManager(networkManager);
             gameNetworkService.Initialize();
 
-            return new DevNetworkService(gameNetworkService, networkBus);
+            var devNetworkService = new DevNetworkService(gameNetworkService, networkBus);
+            devNetworkService.Initialize();
+            return devNetworkService;
         }
 #else
         private INetworkService CreateMultiplayer()
@@ -61,11 +64,11 @@ namespace Infrastructure.Networking
 
             var facepunchTransport = _container.Resolve<FacepunchTransport>();
 
-            var gameNetworkService = new GameNetworkManager(facepunchTransport, networkManager);
-            var steamNetworkService = new SteamNetworkManager();
+            var gameNetworkService = new GameNetworkManager(networkManager);
+            var steamNetworkService = new SteamNetworkManager(facepunchTransport);
             gameNetworkService.Initialize();
 
-            return new NetworkService(steamNetworkService, gameNetworkService, networkBridge, networkBus);
+            return new ReleaseNetworkService(steamNetworkService, gameNetworkService, networkBridge, networkBus);
         }
 #endif
     }

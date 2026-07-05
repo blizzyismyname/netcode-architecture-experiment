@@ -2,16 +2,23 @@ using Cysharp.Threading.Tasks;
 using Steamworks;
 using Steamworks.Data;
 using System;
-using VContainer.Unity;
+using Netcode.Transports.Facepunch;
 
 namespace Infrastructure.Networking
 {
-    internal class SteamNetworkManager : IInitializable
+    internal class SteamNetworkManager
     {
+        private readonly FacepunchTransport _facepunchTransport;
+        
         public event Action<Lobby> OnLobbyEntered;
 
         private Lobby? _lobby;
 
+        public SteamNetworkManager(FacepunchTransport facepunchTransport)
+        {
+            _facepunchTransport = facepunchTransport;
+        }
+        
         public void Initialize()
         {
             RegisterHandlers();
@@ -21,8 +28,8 @@ namespace Infrastructure.Networking
         {
             if (_lobby.HasValue)
             {
-                Console.LogError("You are alredy in lobby, can not create while in another lobby");
-                return Utils.Result.Fail("Could not start lobby: You are alredy in lobby, can not create while in another lobby");
+                Console.LogError("You are already in lobby, can not create while in another lobby");
+                return Utils.Result.Fail("Could not start lobby: You are already in lobby, can not create while in another lobby");
             }
 
             try
@@ -31,7 +38,7 @@ namespace Infrastructure.Networking
 
                 if (lobby.HasValue)
                 {
-                    Console.LogInfo("Created lobby");
+                    Console.Log("Created lobby");
                 }
                 else
                 {
@@ -48,9 +55,14 @@ namespace Infrastructure.Networking
             return Utils.Result.Ok();
         }
 
+        public void SetTargetSteamId(ulong steamId)
+        {
+            _facepunchTransport.targetSteamId = steamId;
+        }
+
         public void LeaveLobby()
         {
-            Console.LogInfo("Leaving current lobby");
+            Console.Log("Leaving current lobby");
             _lobby?.Leave();
             _lobby = null;
         }
@@ -84,7 +96,7 @@ namespace Infrastructure.Networking
         {
             lobby.SetJoinable(true);
             lobby.SetFriendsOnly();
-            Console.LogInfo($"Lobby created: {lobby.Id}");
+            Console.Log($"Lobby created: {lobby.Id}");
         }
 
         private void OnLobbyEnteredHandler(Lobby lobby)
@@ -95,19 +107,19 @@ namespace Infrastructure.Networking
                 Console.LogWarning("You can not join two lobbies at the same time");
                 return;
             }
-            Console.LogInfo($"Entered lobby with id {lobby.Id}");
+            Console.Log($"Entered lobby with id {lobby.Id}");
             _lobby = lobby;
             OnLobbyEntered?.Invoke(lobby);
         }
 
         private void OnLobbyMemberJoin(Lobby lobby, Friend friend)
         {
-            Console.LogInfo($"Member joined steam lobby with id {friend.Id}");
+            Console.Log($"Member joined steam lobby with id {friend.Id}");
         }
 
         private void OnLobbyMemberLeave(Lobby lobby, Friend friend)
         {
-            Console.LogInfo($"Member left steam lobby with id {friend.Id}");
+            Console.Log($"Member left steam lobby with id {friend.Id}");
         }
 
         #endregion

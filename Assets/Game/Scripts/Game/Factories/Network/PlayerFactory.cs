@@ -1,4 +1,5 @@
 using Game.Entities;
+using Game.Events;
 using Unity.Netcode;
 using UnityEngine;
 using VContainer;
@@ -8,11 +9,13 @@ namespace Game.Factories
 {
     public class PlayerFactory : NetworkPrefabFactory
     {
-        private readonly NetworkManager _natworkManager;
+        private readonly NetworkManager _networkManager;
+        private readonly GameEventBus _gameEventBus;
 
-        public PlayerFactory(IObjectResolver container, GameObject playerPrefab, NetworkManager networkManager) : base(container, playerPrefab)
+        public PlayerFactory(IObjectResolver container, GameObject playerPrefab, NetworkManager networkManager, GameEventBus gameEventBus) : base(container, playerPrefab) 
         {
-            _natworkManager = networkManager;
+            _networkManager = networkManager;
+            _gameEventBus = gameEventBus;
         }
 
         public override NetworkObject Instantiate(ulong ownerClientId, Vector3 position, Quaternion rotation)
@@ -26,26 +29,29 @@ namespace Game.Factories
             }
             if (!obj.TryGetComponent(out Player player))
             {
-                Console.LogError("Player prefab does not contain Player script");
+                Console.LogError("Player prefab does not contain Player component");
                 return null;
             }
             if (!obj.TryGetComponent(out PlayerLinker linker))
             {
-                Console.LogError("Player prefab does not contain PlayerLinker script");
+                Console.LogError("Player prefab does not contain PlayerLinker component");
                 return null;
             }
 
-            bool isLocalClientOwner = _natworkManager.LocalClientId == ownerClientId;
+            bool isLocalClientOwner = _networkManager.LocalClientId == ownerClientId;
 
-            Console.LogInfo($"Spawning player with parameters: [OwnerClientId-{ownerClientId}] [IsLocalClientOwner-{isLocalClientOwner}]");
+            Console.Log($"Spawning player with parameters: [OwnerClientId-{ownerClientId}] [IsLocalClientOwner-{isLocalClientOwner}]");
 
-            SetupPlayer(player, linker, isLocalClientOwner);
+            SetupPlayer(player, linker);
             SetupPlayerCameraController(linker, isLocalClientOwner);
+            
+            if (isLocalClientOwner)
+                _gameEventBus.Publish(new LocalPlayerSpawnEvent(linker));
 
             return networkObject;
         }
 
-        private void SetupPlayer(Player player, PlayerLinker linker, bool isLocalClientOwner)
+        private void SetupPlayer(Player player, PlayerLinker linker)
         {
             var playerConfig = linker.Config;
 

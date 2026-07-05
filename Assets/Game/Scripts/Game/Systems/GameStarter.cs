@@ -1,4 +1,4 @@
-using Infrastructure.Events;
+using Infrastructure.EventBus;
 using Infrastructure.GameServices;
 using Infrastructure.Networking;
 using VContainer.Unity;

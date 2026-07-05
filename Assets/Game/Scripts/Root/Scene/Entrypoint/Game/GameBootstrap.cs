@@ -1,3 +1,4 @@
+using Game.Events;
 using Game.Factories;
 using Game.Presenters;
 using Unity.Netcode;
@@ -5,7 +6,6 @@ using Game.Systems;
 using Game.Ui;
 using UnityEngine;
 using VContainer;
-using VContainer.Unity;
 using Root.Project;
 
 namespace Root.Scene.Entrypoint
@@ -23,6 +23,8 @@ namespace Root.Scene.Entrypoint
             var sceneContainer = SetupSceneContainer(_container);
             var sceneContext = SetupSceneContext(sceneContainer);
 
+            SetupSystems(sceneContainer);
+            
             SetupUi(sceneContainer);
             SpawnPlayer();
         }
@@ -37,7 +39,18 @@ namespace Root.Scene.Entrypoint
 
         private void RegisterSystems(IContainerBuilder builder)
         {
-            builder.RegisterEntryPoint<PlayerConnectionHandler>(Lifetime.Singleton).WithParameter(_networkPrefabsConfig).AsSelf();
+            builder.Register<NetworkFactoriesBootstrap>(Lifetime.Singleton).AsSelf();
+            builder.Register<GameEventBus>(Lifetime.Singleton).AsSelf();
+        }
+
+        private void SetupSystems(IObjectResolver container)
+        {
+            container.Resolve<NetworkFactoriesBootstrap>().Initialize();
+            
+            var playerConnectionHandler = CreateSystem<PlayerConnectionHandler>("PlayerConnectionHandler");
+            container.Inject(playerConnectionHandler);
+            playerConnectionHandler.Construct(_networkPrefabsConfig);
+            playerConnectionHandler.Initialize();
         }
 
         private void SetupUi(IScopedObjectResolver container)

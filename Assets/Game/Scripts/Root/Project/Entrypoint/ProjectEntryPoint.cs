@@ -1,4 +1,3 @@
-using Unity.Netcode;
 using UnityEngine;
 using VContainer;
 
@@ -10,7 +9,6 @@ namespace Root.Project.Entrypoint
         public static void Initialize()
         {
             var diContainer = SetupDiContainer();
-            SetupNetworkPrefabFactories(diContainer);
             SetupAppCore(diContainer);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -22,14 +20,6 @@ namespace Root.Project.Entrypoint
         {
             return new DiContainerBootstrap()
                 .Initialize();
-        }
-
-        private static void SetupNetworkPrefabFactories(IObjectResolver container)
-        {
-            var networkManager = container.Resolve<NetworkManager>();
-
-            new NetworkFactoriesBootstrap()
-                .Initialize(container, networkManager);
         }
 
         private static void SetupAppCore(IObjectResolver diContainer)

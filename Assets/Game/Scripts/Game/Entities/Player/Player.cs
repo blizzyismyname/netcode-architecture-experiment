@@ -13,7 +13,7 @@ namespace Game.Entities
         #region Fields
 
         private const uint BUFFER_SIZE = 1024;
-        private const float OBSERVER_SMOOTH_SPEED = 45f;
+        private const float OBSERVER_SMOOTH_SPEED = 75f;
 
         /// Dependencies ///
         [Inject] private PlayerInput _playerInput;
@@ -22,7 +22,6 @@ namespace Game.Entities
 
         private CharacterController _cc;
         private Transform _playerTransform;
-        private Transform _headTransform;
 
         private PlayerJumpBufferHandler _jumpBufferHandler;
         private PlayerCoyoteTimeHandler _coyoteTimeHandler;
@@ -37,8 +36,8 @@ namespace Game.Entities
         public event Action<PlayerState> OnReconcile;
 
         /// Variables ///
-        private uint _tick = 0;
-        private float _timeAccumulator = 0f;
+        private uint _tick;
+        private float _timeAccumulator;
         private PlayerInputSnapshot[] _snapshotBuffer = new PlayerInputSnapshot[BUFFER_SIZE];
 
         private readonly NetworkVariable<PlayerState> _networkState = new NetworkVariable<PlayerState>(writePerm: NetworkVariableWritePermission.Server);
@@ -63,7 +62,6 @@ namespace Game.Entities
             _ceilingChecker = ceilingChecker;
 
             _playerCameraController = _playerLinker.PlayerCameraController;
-            _headTransform = _playerLinker.HeadTransform;
             _cc = _playerLinker.CharacterController;
             _playerTransform = _playerLinker.PlayerTransform;
         }
@@ -91,8 +89,8 @@ namespace Game.Entities
                 _timeAccumulator -= Constants.SIMULATION_DELTA_TIME;
                 _tick++;
 
-                if (IsServer) HandleHostSimmulation();
-                else HandleClientSimmulation();
+                if (IsServer) HandleHostSimulation();
+                else HandleClientSimulation();
             }
         }
 
@@ -120,7 +118,7 @@ namespace Game.Entities
             }
         }
 
-        private void HandleClientSimmulation()
+        private void HandleClientSimulation()
         {
             var snapshot = _playerInput.GetInputSnapshot();
             snapshot.SetTick(_tick);
@@ -137,6 +135,8 @@ namespace Game.Entities
         private void ReconcileClientRpc(PlayerState state)
         {
             _lastReconciliationState = state;
+            
+            Console.LogTrace(state.ToString());
         }
 
         private void HandleReconciliation(PlayerState state)
@@ -168,7 +168,7 @@ namespace Game.Entities
 
         #region Host owner
 
-        private void HandleHostSimmulation()
+        private void HandleHostSimulation()
         {
             var snapshot = _playerInput.GetInputSnapshot();
 
@@ -200,8 +200,7 @@ namespace Game.Entities
         [Rpc(SendTo.Server)]
         private void SendDataToServerRpc(PlayerInputSnapshot snapshot, float clientYaw, float clientPitch, Vector3 clientPosition)
         {
-            _headTransform.localRotation = Quaternion.Euler(clientPitch, 0f, 0f);
-            transform.rotation = Quaternion.Euler(0f, clientYaw, 0f);
+            _playerCameraController.SetRotation(clientYaw, clientPitch);
 
             Simulate(snapshot);
 
@@ -225,10 +224,10 @@ namespace Game.Entities
         {
             transform.position = Vector3.Lerp(transform.position, newState.Position, Time.deltaTime * OBSERVER_SMOOTH_SPEED);
 
-            float lerpedYaw = Mathf.Lerp(_playerCameraController.Yaw, newState.Yaw, Time.deltaTime * OBSERVER_SMOOTH_SPEED);
-            float lerpedPitch = Mathf.Lerp(_playerCameraController.Pitch, newState.Pitch, Time.deltaTime * OBSERVER_SMOOTH_SPEED);
+            float yaw = Mathf.Lerp(_playerCameraController.Yaw, newState.Yaw, Time.deltaTime * OBSERVER_SMOOTH_SPEED);
+            float pitch = Mathf.Lerp(_playerCameraController.Pitch, newState.Pitch, Time.deltaTime * OBSERVER_SMOOTH_SPEED);
 
-            _playerCameraController.SetRotation(lerpedYaw, lerpedPitch);
+            _playerCameraController.SetRotation(yaw, pitch);
 
             OnStateUpdate?.Invoke(newState);
         }

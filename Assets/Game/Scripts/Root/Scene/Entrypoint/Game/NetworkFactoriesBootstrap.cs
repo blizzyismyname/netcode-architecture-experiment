@@ -1,32 +1,44 @@
 using System.Collections.Generic;
+using Game.Events;
 using Unity.Netcode;
 using UnityEngine;
 using VContainer;
 using Game.Factories;
 
-namespace Root.Project.Entrypoint
+namespace Root.Scene.Entrypoint
 {
     public class NetworkFactoriesBootstrap
     {
-        private List<NetworkPrefabFactory> _factories = new List<NetworkPrefabFactory>();
+        private readonly IObjectResolver _container;
+        private readonly NetworkManager _networkManager;
+        
+        private List<NetworkPrefabFactory> _factories = new();
 
-        public void Initialize(IObjectResolver container, NetworkManager networkManager)
+        public NetworkFactoriesBootstrap(IObjectResolver container, NetworkManager networkManager)
+        {
+            _container = container;
+            _networkManager = networkManager;
+        }
+
+        public void Initialize()
         {
             var config = Resources.Load<NetworkPrefabsConfig>("Configs/Infrastructure/NetworkPrefabsConfig");
 
             if (config == null)
             {
-                Console.LogError("Could not find Network prefabs config");
+                Console.LogError("Could not find network prefabs config");
                 return;
             }
 
-            SetupFactories(container, config, networkManager);
-            RegisterFactories(networkManager);
+            SetupFactories(_container, config);
+            RegisterFactories(_networkManager);
         }
 
-        private void SetupFactories(IObjectResolver container, NetworkPrefabsConfig config, NetworkManager networkManager)
+        private void SetupFactories(IObjectResolver container, NetworkPrefabsConfig config)
         {
-            _factories.Add(new PlayerFactory(container, config.PlayerPrefab, networkManager));
+            var playerFactory = new PlayerFactory(container, config.PlayerPrefab, 
+                container.Resolve<NetworkManager>(), container.Resolve<GameEventBus>());
+            _factories.Add(playerFactory);
         }
 
         private void RegisterFactories(NetworkManager networkManager)

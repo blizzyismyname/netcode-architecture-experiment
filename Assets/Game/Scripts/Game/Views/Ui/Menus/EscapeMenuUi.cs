@@ -17,15 +17,15 @@ namespace Game.Ui
         {
             _root = _document.rootVisualElement;
 
-            RegisterVisualElements(_root);
+            RegisterVisualElements();
             RegisterHandlers();
         }
 
-        private void RegisterVisualElements(VisualElement root)
+        private void RegisterVisualElements()
         {
-            _resumeButton = root.Q<Button>("Resume");
-            _settingsButton = root.Q<Button>("Settings");
-            _exitGameButton = root.Q<Button>("ExitGame");
+            _resumeButton = _root.Q<Button>("Resume");
+            _settingsButton = _root.Q<Button>("Settings");
+            _exitGameButton = _root.Q<Button>("ExitGame");
         }
 
         private void RegisterHandlers()

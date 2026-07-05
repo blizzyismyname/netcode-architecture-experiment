@@ -1,20 +1,21 @@
+using System;
 using Cysharp.Threading.Tasks;
-using Infrastructure.Events;
+using Infrastructure.EventBus;
 using Steamworks.Data;
 using System.Collections.Generic;
 using Unity.Netcode;
-using VContainer.Unity;
 
 namespace Infrastructure.Networking
 {
-    internal class ReleaseNetworkService : IInitializable, INetworkService
+    internal class ReleaseNetworkService : INetworkService
     {
         private readonly SteamNetworkManager _steamNetworkManager;
         private readonly GameNetworkManager _gameNetworkManager;
         private readonly NetworkEventBus _networkEventBus;
         private readonly NetworkBridge _networkBridge;
 
-        internal ReleaseNetworkService(SteamNetworkManager steamNetworkManager, GameNetworkManager gameNetworkManager, NetworkBridge networkBridge, NetworkEventBus networkEventBus)
+        internal ReleaseNetworkService(SteamNetworkManager steamNetworkManager, GameNetworkManager gameNetworkManager,
+            NetworkBridge networkBridge, NetworkEventBus networkEventBus)
         {
             _steamNetworkManager = steamNetworkManager;
             _gameNetworkManager = gameNetworkManager;
@@ -24,7 +25,7 @@ namespace Infrastructure.Networking
 
         public void Initialize()
         {
-            RegisterHandlers();
+            RegisterHandlersGlobal();
         }
 
         public async UniTaskVoid StartHostAsync()
@@ -37,7 +38,8 @@ namespace Infrastructure.Networking
                 return;
             }
 
-            result = _gameNetworkManager.StartHost(_steamNetworkManager.SteamId);
+            byte[] connectionData = BitConverter.GetBytes(_steamNetworkManager.SteamId);
+            result = _gameNetworkManager.StartHost(connectionData);
 
             if (result.Failed)
             {
@@ -53,19 +55,20 @@ namespace Infrastructure.Networking
 
         public UniTaskVoid StartClientAsync()
         {
-            Console.LogWarning("Manual client start is not supported in network service release version");
+            Console.LogWarning("Manual client start is not supported in release");
             return new UniTaskVoid();
         }
 
         public void KickMember(ulong netcodeId)
         {
-            _gameNetworkManager.KickMember(netcodeId);
+            _gameNetworkManager.DisconnectClient(netcodeId, "You have been kicked from the lobby");
         }
 
         public void Shutdown()
         {
             if (_gameNetworkManager.IsHost)
             {
+                UnregisterHandlersGlobal();
                 ShutdownHost();
                 _networkEventBus.Publish(new ShutdownEvent());
                 return;
@@ -73,6 +76,8 @@ namespace Infrastructure.Networking
 
             if (_gameNetworkManager.IsClient)
             {
+                UnregisterHandlersClient();
+                UnregisterHandlersGlobal();
                 ShutdownClient();
                 _networkEventBus.Publish(new ShutdownEvent());
                 return;
@@ -81,7 +86,6 @@ namespace Infrastructure.Networking
 
         private void ShutdownClient()
         {
-            _gameNetworkManager.UnregisterNamedMessageHandler(NetworkBridgeSyncUtils.SYNC_BRIDGE_MSG);
             _gameNetworkManager.ShutdownClient();
             _steamNetworkManager.LeaveLobby();
             _networkBridge.ClearIds();
@@ -96,17 +100,19 @@ namespace Infrastructure.Networking
 
         #region Handlers and registration
 
-        private void RegisterHandlers()
+        private void RegisterHandlersGlobal()
         {
             _steamNetworkManager.OnLobbyEntered += OnLobbyEnteredHandler;
             _gameNetworkManager.OnClientDisconnected += OnClientDisconnectedHandler;
-
-            _gameNetworkManager.OnJoinApproved += OnJoinApprovedHandler;
-
             _gameNetworkManager.OnMemberConnected += OnMemberConnected;
-            _gameNetworkManager.OnMemberDisconnected += OnMemberDisonnected;
+            _gameNetworkManager.OnMemberDisconnected += OnMemberDisonnected; // Сохранена ваша опечатка в названии
+        }
 
-            _gameNetworkManager.OnHostShutdown += OnHostShutdownHandler;
+        private void RegisterHandlersClient()
+        {
+            CustomMessager.RegisterNamedMessageHandler(Messages.BRIDGE_SYNC, HandleBridgeSyncMessage);
+            CustomMessager.RegisterNamedMessageHandler(Messages.MEMBER_CONNECTED, HandleMemberConnectedMessage);
+            CustomMessager.RegisterNamedMessageHandler(Messages.MEMBER_DISCONNECTED, HandleMemberDisconnectedMessage);
         }
 
         private void OnLobbyEnteredHandler(Lobby lobby)
@@ -114,7 +120,10 @@ namespace Infrastructure.Networking
             if (_steamNetworkManager.IsLobbyOwner)
                 return;
 
-            Utils.Result result = _gameNetworkManager.StartClient(_steamNetworkManager.SteamId, lobby.Owner.Id);
+            _steamNetworkManager.SetTargetSteamId(lobby.Owner.Id);
+
+            byte[] connectionData = BitConverter.GetBytes(_steamNetworkManager.SteamId);
+            Utils.Result result = _gameNetworkManager.StartClient(connectionData);
 
             if (result.Failed)
             {
@@ -122,51 +131,59 @@ namespace Infrastructure.Networking
                 _steamNetworkManager.LeaveLobby();
                 return;
             }
-
-            _gameNetworkManager.RegisterNamedMessageHandler(NetworkBridgeSyncUtils.SYNC_BRIDGE_MSG, HandleBridgeSyncMessage);
-            Console.LogInfo("Client started");
+            
+            RegisterHandlersClient();
+            
+            Console.Log("Client started");
             _networkEventBus.Publish(new ClientStartedEvent());
         }
 
         private void OnClientDisconnectedHandler(string reason)
         {
-            _networkEventBus.Publish(new NetworkErrorEvent(Utils.Result.Fail(reason)));
             _steamNetworkManager.LeaveLobby();
-        }
-
-        private void OnJoinApprovedHandler(ulong netcodeId, ulong steamId)
-        {
-            _networkBridge.RegisterIds(steamId, netcodeId);
+            _networkEventBus.Publish(new NetworkErrorEvent(Utils.Result.Fail(reason)));
         }
 
         private void OnMemberConnected(ulong id)
         {
-            if (_gameNetworkManager.IsHost)
+            if (_gameNetworkManager.TryGetConnectionData(id, out var connectionData))
             {
-                NetworkBridgeSyncUtils.SyncNetworkBridgeToAll(_gameNetworkManager, _networkBridge);
+                ulong steamId = BitConverter.ToUInt64(connectionData, 0);
+
+                if (steamId == 0)
+                {
+                    _gameNetworkManager.DisconnectClient(id, "Invalid steam ID");
+                    return;
+                }
+                
+                _networkBridge.RegisterIds(steamId, id);
+                
+                NetworkBridgeSyncUtils.SyncNetworkBridge(id, _networkBridge);
+                NetworkBridgeSyncUtils.SyncChange(Messages.MEMBER_CONNECTED, id, steamId);
+                
                 _networkEventBus.Publish(new MemberConnectedEvent(_networkBridge.GetSteamId(id), id));
             }
-            Console.LogInfo($"Member with netcodeId {id} connected");
+            else
+            {
+                _gameNetworkManager.DisconnectClient(id, "Invalid connection data");
+            }
         }
 
         private void OnMemberDisonnected(ulong id)
         {
-            if (_gameNetworkManager.IsHost)
-            {
-                _networkEventBus.Publish(new MemberDisconnectedEvent(_networkBridge.GetSteamId(id), id));
-
-                _networkBridge.UnregisterIdsUsingNetcodeId(id);
-
-                NetworkBridgeSyncUtils.SyncNetworkBridgeToAll(_gameNetworkManager, _networkBridge);
-            }
-            Console.LogInfo($"Member with netcodeId {id} disconnected");
+            ulong steamId = _networkBridge.GetSteamId(id);
+            
+            NetworkBridgeSyncUtils.SyncChange(Messages.MEMBER_DISCONNECTED, id, steamId);
+            _networkEventBus.Publish(new MemberDisconnectedEvent(steamId, id));
+            
+            _networkBridge.UnregisterIdsUsingNetcodeId(id);
         }
 
         private void HandleBridgeSyncMessage(ulong senderId, FastBufferReader reader)
         {
             if (!_gameNetworkManager.IsSessionOwner(senderId))
             {
-                Console.LogError($"Received network bridge sync message from unauthorized client with id {senderId}, ignoring");
+                Console.LogWarning($"Ignoring network bridge sync message from unauthorized client with id {senderId}");
                 return;
             }
 
@@ -191,13 +208,54 @@ namespace Infrastructure.Networking
                     _networkEventBus.Publish(new MemberDisconnectedEvent(kvp.Key, kvp.Value));
                 }
             }
-            Console.LogInfo("Network bridge sync. New bridge data: " + _networkBridge.ToString());
+
+            Console.Log("Network bridge sync. New bridge data: " + _networkBridge);
             _networkEventBus.Publish(new BridgeSyncEvent());
         }
 
-        private void OnHostShutdownHandler()
+        private void HandleMemberConnectedMessage(ulong senderId, FastBufferReader reader)
         {
-            ShutdownClient();
+            if (!_gameNetworkManager.IsSessionOwner(senderId))
+            {
+                Console.LogWarning($"Ignoring member connected message from unauthorized client with id {senderId}");
+                return;
+            }
+            
+            if (reader.ReadKVP(out ulong netcodeId, out ulong steamId))
+            {
+                _networkBridge.RegisterIds(steamId, netcodeId);
+                _networkEventBus.Publish(new MemberConnectedEvent(steamId, netcodeId));
+            }
+        }
+        
+        private void HandleMemberDisconnectedMessage(ulong senderId, FastBufferReader reader)
+        {
+            if (!_gameNetworkManager.IsSessionOwner(senderId))
+            {
+                Console.LogWarning($"Ignoring member disconnected message from unauthorized client with id {senderId}");
+                return;
+            }
+            
+            if (reader.ReadKVP(out ulong netcodeId, out ulong steamId))
+            {
+                _networkBridge.UnregisterIdsUsingNetcodeId(netcodeId);
+                _networkEventBus.Publish(new MemberDisconnectedEvent(steamId, netcodeId));
+            }
+        }
+
+        private void UnregisterHandlersGlobal()
+        {
+            _steamNetworkManager.OnLobbyEntered -= OnLobbyEnteredHandler;
+            _gameNetworkManager.OnClientDisconnected -= OnClientDisconnectedHandler;
+            _gameNetworkManager.OnMemberConnected -= OnMemberConnected;
+            _gameNetworkManager.OnMemberDisconnected -= OnMemberDisonnected;
+        }
+
+        private void UnregisterHandlersClient()
+        {
+            CustomMessager.UnregisterNamedMessageHandler(Messages.BRIDGE_SYNC);
+            CustomMessager.UnregisterNamedMessageHandler(Messages.MEMBER_CONNECTED);
+            CustomMessager.UnregisterNamedMessageHandler(Messages.MEMBER_DISCONNECTED);
         }
 
         #endregion

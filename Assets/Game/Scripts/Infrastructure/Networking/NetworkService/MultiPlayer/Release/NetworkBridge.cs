@@ -62,14 +62,16 @@ namespace Infrastructure.Networking
             _netcodeIdToSteamId = new Dictionary<ulong, ulong>();
         }
 
-        public void SetSteamIdToNetCodeId(Dictionary<ulong, ulong> dict)
+        public void SetSteamIdToNetcodeId(Dictionary<ulong, ulong> dict)
         {
             _steamIdToNetCodeId = dict;
+            _netcodeIdToSteamId = dict.ToDictionary(kvp => kvp.Value, kvp => kvp.Key);
         }
 
         public void SetNetcodeIdToSteamId(Dictionary<ulong, ulong> dict)
         {
             _netcodeIdToSteamId = dict;
+            _steamIdToNetCodeId = dict.ToDictionary(kvp => kvp.Value, kvp => kvp.Key);
         }
 
         public IReadOnlyDictionary<ulong, ulong> SteamToNet => _steamIdToNetCodeId;

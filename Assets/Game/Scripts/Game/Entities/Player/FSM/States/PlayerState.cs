@@ -23,5 +23,10 @@ namespace Game.Entities
             serializer.SerializeValue(ref Pitch);
             serializer.SerializeValue(ref StateMachineState);
         }
+
+        public override string ToString()
+        {
+            return $"PlayerState [Tick: {Tick} | Pos: {Position} | Vel: {LocalVelocity} | Yaw: {Yaw:F1} | Pitch: {Pitch:F1} | State: {StateMachineState}]";
+        }
     }
 }

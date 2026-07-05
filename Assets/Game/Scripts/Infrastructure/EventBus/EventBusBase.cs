@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System;
 
-namespace Infrastructure.Events
+namespace Infrastructure.EventBus
 {
     public abstract class EventBusBase
     {

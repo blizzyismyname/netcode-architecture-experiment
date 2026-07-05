@@ -34,7 +34,7 @@ namespace Infrastructure.GameServices
             if (_openedWindows.ContainsKey(uiWindow.Id))
                 return;
 
-            Console.LogInfo($"Showing ui window with id: {uiWindow.Id}");
+            Console.Log($"Showing ui window with id: {uiWindow.Id}");
             uiWindow.Show();
             _openedWindows.Add(uiWindow.Id, uiWindow);
 
@@ -43,7 +43,7 @@ namespace Infrastructure.GameServices
 
         public void ToggleUi(IUiWindow uiWindow)
         {
-            Console.LogInfo($"Toggling ui window with id: {uiWindow.Id}");
+            Console.Log($"Toggling ui window with id: {uiWindow.Id}");
 
             uiWindow.Toggle();
 
@@ -57,7 +57,7 @@ namespace Infrastructure.GameServices
 
         public void HideUi(IUiWindow uiWindow)
         {
-            Console.LogInfo($"Hiding ui window with id: {uiWindow.Id}");
+            Console.Log($"Hiding ui window with id: {uiWindow.Id}");
             uiWindow.Hide();
             _openedWindows.Remove(uiWindow.Id);
 
@@ -71,7 +71,7 @@ namespace Infrastructure.GameServices
 
         public void SetFocusedWindow(IUiWindow uiWindow)
         {
-            Console.LogInfo($"Setting focused window with id: {uiWindow.Id}");
+            Console.Log($"Setting focused window with id: {uiWindow.Id}");
             
             _focusedWindow = uiWindow;
         }

@@ -8,13 +8,13 @@ namespace Infrastructure.GameServices
         {
             return new SettingsSnapshot()
             {
-                PlayerCameraSensetivity = MouseSensitivity,
+                PlayerCameraSensitivity = MouseSensitivity,
             };
         }
 
         public void ChangeSettings(SettingsSnapshot settingsChanger)
         {
-            MouseSensitivity = settingsChanger.PlayerCameraSensetivity;
+            MouseSensitivity = settingsChanger.PlayerCameraSensitivity;
         }
     }
 }

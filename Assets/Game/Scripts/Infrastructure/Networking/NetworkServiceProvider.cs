@@ -60,6 +60,7 @@ namespace Infrastructure.Networking
         public void StartHost(NetworkingMode networkingMode)
         {
             ChangeNetworkService(networkingMode);
+            
             NetworkService.StartHostAsync().Forget();
         }
 
@@ -77,7 +78,7 @@ namespace Infrastructure.Networking
             NetworkService?.Dispose();
 
             SwitchTransport(networkingMode);
-
+            
             NetworkingMode = networkingMode;
             NetworkService = _networkServiceFactory.Create(networkingMode);
         }
