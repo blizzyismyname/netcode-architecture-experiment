@@ -1,4 +1,4 @@
-# Strange Crystal — Architecture Experiment
+# Netcode Architecture Experiment
 
 **An architecture experiment and prototype built with Unity 6, Netcode for GameObjects and VContainer.**
 
@@ -16,7 +16,7 @@ This repository explores how a small co-op multiplayer prototype can be assemble
 - a finite-state-machine-driven player controller;
 - UI Toolkit menus wired through dependency injection.
 
-The "Strange Crystal" theme provides a concrete context for the experiment. A later architecture prototype on a different stack (FishNet, Steam lobbies, a service locator, R3/UniTask) lives in [strange-crystal-farm-prototype](https://github.com/blizzyismyname/strange-crystal-farm-prototype).
+The gameplay layer stays intentionally small so the experiment can focus on the architecture: composition, messaging, network services and state handling. The prototype uses a generic co-op session (host, client, singleplayer) as its test bed.
 
 ---
 
@@ -27,7 +27,7 @@ The "Strange Crystal" theme provides a concrete context for the experiment. A la
 - **Event-driven communication** — typed buses (`NetworkEventBus`, `UiEventBus`, `SceneChangerEventBus`) on top of `EventBusBase`. Systems react to events such as `HostStartedEvent`, `MemberConnectedEvent`, `SceneLoadStartEvent` and `CursorLockedEvent`; host start triggers a networked scene change to `Game`, and `PlayerConnectionHandler` spawns the player prefab when a member connects.
 - **Session flow** — UI Toolkit main menu with *Start Host*, *Connect*, *Start Singleplayer* and *Settings*.
 - **Player controller** — `Player` assembled from configs: locomotion finite state machine (Idle, Walk, Sprint, Crouch, Jump, Airborne) with coyote time and jump buffer, camera controller, collider adjuster and health.
-- **Inventory & items** — `PlayerInventory`, `InventorySlot`, `InventoryItem` (id, max stack, description, sprite, holdable prefab); item ids include `crystal_default`.
+- **Inventory & items** — `PlayerInventory`, `InventorySlot`, `InventoryItem` (id, max stack, description, sprite, holdable prefab).
 - **Settings** — `SettingsService` with serializable settings snapshots.
 
 ---
