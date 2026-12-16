@@ -1,31 +1,45 @@
-# Strange Crystal
+# Strange Crystal — Architecture Experiment
 
-**An early multiplayer prototype of Strange Crystal, built with Unity 6 and Netcode for GameObjects.**
+**An architecture experiment and prototype built with Unity 6, Netcode for GameObjects and VContainer.**
 
-> **Status:** Prototype snapshot (2026). Development continued in [strange-crystal-farm](https://github.com/blizzyismyname/strange-crystal-farm), a newer iteration with a reworked architecture (FishNet, Steam lobbies, service locator, FSM-driven gameplay).
+> **Status:** Experiment — an architecture prototype kept as a snapshot of the design work.
 
 ---
 
-## What's implemented
+## Purpose
 
-- **Session flow** — UI Toolkit main menu with *Start Host*, *Connect*, *Start Singleplayer* and *Settings*. Host/connect use Unity Transport with editable IP and port; singleplayer runs on `SinglePlayerTransport`; release (non-development) builds switch to `FacepunchTransport` for Steam.
-- **Networking layer** — `NetworkServiceProvider` selects an `INetworkService` implementation for the active `NetworkingMode` (Singleplayer, Multiplayer Dev, Multiplayer Release) via `NetworkServiceFactory`. `PlayerConnectionHandler` spawns the player prefab when a member connects; host start triggers a networked scene change to `Game`.
-- **Event bus** — typed buses (`NetworkEventBus`, `UiEventBus`, `SceneChangerEventBus`) on top of `EventBusBase`, decoupling systems through events such as `HostStartedEvent`, `MemberConnectedEvent`, `SceneLoadStartEvent` and `CursorLockedEvent`.
-- **Player controller** — `Player` assembled from configs: locomotion finite state machine (Idle, Walk, Sprint, Crouch, Jump, Airborne) with coyote time and jump buffer, camera controller, collider adjuster, health and inventory.
+This repository explores how a small co-op multiplayer prototype can be assembled around an explicit architecture:
+
+- a VContainer composition root with project- and scene-level scopes;
+- an event bus for communication between networking, UI and scene flow;
+- transport-agnostic network services behind a single interface;
+- a finite-state-machine-driven player controller;
+- UI Toolkit menus wired through dependency injection.
+
+The "Strange Crystal" theme provides a concrete context for the experiment. A later architecture prototype on a different stack (FishNet, Steam lobbies, a service locator, R3/UniTask) lives in [strange-crystal-farm-prototype](https://github.com/blizzyismyname/strange-crystal-farm-prototype).
+
+---
+
+## What the prototype explores
+
+- **Composition with VContainer** — `ProjectEntryPoint` + `DiContainerBootstrap` register project-wide services; scene bootstraps (`MainMenuBootstrap`, `GameBootstrap`, `NetworkFactoriesBootstrap`) build a per-scene scope.
+- **Transport abstraction** — `NetworkServiceProvider` selects an `INetworkService` implementation for the active `NetworkingMode` via `NetworkServiceFactory`: `SinglePlayerTransport` for singleplayer, `UnityTransport` in the editor and development builds (editable IP/port), and `FacepunchTransport` (Steam) in release builds.
+- **Event-driven communication** — typed buses (`NetworkEventBus`, `UiEventBus`, `SceneChangerEventBus`) on top of `EventBusBase`. Systems react to events such as `HostStartedEvent`, `MemberConnectedEvent`, `SceneLoadStartEvent` and `CursorLockedEvent`; host start triggers a networked scene change to `Game`, and `PlayerConnectionHandler` spawns the player prefab when a member connects.
+- **Session flow** — UI Toolkit main menu with *Start Host*, *Connect*, *Start Singleplayer* and *Settings*.
+- **Player controller** — `Player` assembled from configs: locomotion finite state machine (Idle, Walk, Sprint, Crouch, Jump, Airborne) with coyote time and jump buffer, camera controller, collider adjuster and health.
 - **Inventory & items** — `PlayerInventory`, `InventorySlot`, `InventoryItem` (id, max stack, description, sprite, holdable prefab); item ids include `crystal_default`.
-- **Menus & settings** — UI Toolkit documents (UXML/USS) for the main menu, settings and escape menu; a `SettingsService` with serializable settings snapshots.
-- **Composition** — VContainer: `ProjectEntryPoint` + `DiContainerBootstrap` register project-wide services; scene bootstraps (`MainMenuBootstrap`, `GameBootstrap`, `NetworkFactoriesBootstrap`) build the per-scene scope.
+- **Settings** — `SettingsService` with serializable settings snapshots.
 
 ---
 
-## Architecture
+## Assembly layout
 
 The code under `Assets/Game/Scripts` is split into three assemblies:
 
 ```
 Root            composition root: entrypoints, DI bootstrap, scene scopes
- ├── Infrastructure ──► (networking, events, input, settings, scene flow, UI controller)
- └── Game ──► (player, FSM, inventory, items, factories, systems, UI windows)
+ ├── Infrastructure ──► networking, events, input, settings, scene flow, UI controller
+ └── Game ──► player, FSM, inventory, items, factories, systems, UI windows
 ```
 
 - **`Root`** — `ProjectEntryPoint`, `DiContainerBootstrap`, `ProjectContext`, `SceneContext`, scene entrypoints.
